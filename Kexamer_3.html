@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="cn">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>笨笨的复习中心3.0 - 简约版</title>
+
+    <style>
+        /* ====================================
+        1. 基础设置与颜色主题 (Google 风格)
+        ==================================== */
+        :root {
+            /* 颜色板 */
+            --color-blue-600: #1a73e8;
+            /* 强调蓝 */
+            --color-blue-100: #e8f0fe;
+            /* 浅蓝背景 */
+            --color-gray-900: #202124;
+            /* 主要文字 */
+            --color-gray-700: #5f6368;
+            /* 次要文字 */
+            --color-gray-100: #f1f3f4;
+            /* 浅灰/分隔线 */
+            --color-white: #ffffff;
+
+            /* 阴影 (Material Design 轻量级) */
+            --shadow-elevation-1: 0 1px 3px 0 rgba(60, 64, 67, 0.3), 0 4px 8px 3px rgba(60, 64, 67, 0.15);
+            /* 按钮/卡片阴影 */
+            --shadow-elevation-2: 0 4px 10px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05);
+            /* 悬停阴影 */
+
+            --border-radius: 8px;
+
+            /* 关键：定义所有主要卡片的最大宽度，实现完美对齐 */
+            --card-max-width: 768px;
+        }
+
+        body {
+            /* 字体堆栈：现代、清晰、跨平台 */
+            font-family: Roboto, "Microsoft Yahei", "PingFang SC", "Helvetica Neue", sans-serif;
+            font-size: 16px;
+            margin: 0;
+            /* 调整：减少顶部内边距，使内容整体上移 */
+            padding: 50px 20px 40px;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--color-gray-900);
+            background-color: var(--color-blue-100);
+
+            /* 渐变背景 */
+            background: linear-gradient(-45deg, #f0f4f8, #e8f0fe, #f1f3f4);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* 淡入动画 */
+        .fade-in {
+            animation: fadeInZoom 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        @keyframes fadeInZoom {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ====================================
+        2. 头部与控制面板
+        ==================================== */
+        h1 {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 400;
+            /* Google 风格标题偏细 */
+            color: var(--color-gray-900);
+            margin-bottom: 40px;
+        }
+
+        #controlPanel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            /* 左对齐 */
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            /* 关键：与下方卡片宽度对齐 */
+            max-width: var(--card-max-width);
+            /* 优化：减小底部外边距，拉近与路径面板的距离 */
+            margin: 0 auto 15px auto;
+            padding: 20px;
+            background-color: var(--color-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-elevation-1);
+        }
+
+        #controlPanel select,
+        #controlPanel input[type="file"] {
+            font-size: 14px;
+            padding: 10px 14px;
+            border: 1px solid var(--color-gray-700);
+            background-color: var(--color-white);
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+            color: var(--color-gray-900);
+            /* 关键：让控件平均分配空间，并限制最大宽度 */
+            flex: 1 1 200px;
+            min-width: 150px;
+            max-width: 250px;
+        }
+
+        #fileInput {
+            /* 文件输入框的特殊调整 */
+            padding: 0 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 24px;
+        }
+
+        #controlPanel select:hover,
+        #controlPanel input[type="file"]:hover {
+            border-color: var(--color-blue-600);
+            box-shadow: 0 0 0 1px var(--color-blue-600);
+        }
+
+        /* 顶部右侧按钮：固定定位 */
+        #topRightButtons {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        button {
+            font-size: 14px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: background-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            background-color: var(--color-blue-600);
+            color: var(--color-white);
+        }
+
+        button:hover {
+            background-color: #1565c0;
+            box-shadow: var(--shadow-elevation-2);
+        }
+
+        /* 次要按钮（返回、显示层级、时间） */
+        #backButton,
+        #toggleLevelsButton,
+        #timeButton {
+            background-color: var(--color-white);
+            color: var(--color-blue-600);
+            border: 1px solid var(--color-blue-600);
+            box-shadow: none;
+        }
+
+        #backButton:hover,
+        #toggleLevelsButton:hover,
+        #timeButton:hover {
+            background-color: var(--color-blue-100);
+            box-shadow: none;
+        }
+
+
+        /* ====================================
+        3. 内容区域容器（卡片）
+        ==================================== */
+        .content-card {
+            /* 优化：减小顶部外边距，拉近与控制面板的距离 */
+            margin: 8px auto 15px auto;
+            padding: 24px;
+            border: 1px solid var(--color-gray-100);
+            border-radius: var(--border-radius);
+            width: 100%;
+            /* 保持所有内容卡片的最大宽度一致 */
+            max-width: var(--card-max-width);
+            text-align: left;
+            background-color: var(--color-white);
+            box-shadow: var(--shadow-elevation-1);
+            transition: box-shadow 0.3s ease;
+            line-height: 1.7;
+        }
+
+        .content-card:hover {
+            box-shadow: var(--shadow-elevation-2);
+        }
+
+        /* 隐藏元素，但保留空间（防止页面跳动） */
+        .content-card[style*="visibility: hidden"] {
+            visibility: hidden !important;
+            min-height: 60px;
+        }
+
+        #jsonDisplay {
+            background-color: transparent;
+            box-shadow: none;
+            padding: 0;
+            margin: 20px auto;
+            display: block;
+            width: 100%;
+        }
+
+
+        /* ====================================
+        4. 列表项（子集/叶子）
+        ==================================== */
+        .item {
+            cursor: pointer;
+            color: var(--color-gray-900);
+            background-color: var(--color-white);
+            padding: 16px 20px;
+            /* 关键修正：让列表项自己负责居中和最大宽度 */
+            margin: 10px auto;
+            width: 100%;
+            max-width: var(--card-max-width);
+
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            text-align: left;
+            font-size: 16px;
+            border: 1px solid var(--color-gray-100);
+            white-space: pre-line;
+        }
+
+        .item:hover {
+            background-color: #fafafa;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+            border-color: #ddd;
+        }
+
+        .item-key {
+            font-weight: 500;
+            color: var(--color-blue-600);
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .item-divider {
+            border: none;
+            border-top: 1px solid var(--color-gray-100);
+            margin: 10px 0;
+        }
+
+        .item-value {
+            white-space: pre-line;
+            color: var(--color-gray-700);
+            font-size: 15px;
+        }
+
+        /* ====================================
+        5. 抽取题目的样式
+        ==================================== */
+        #pathDisplay {
+            text-align: center;
+            font-weight: 500;
+            color: var(--color-gray-700);
+            font-size: 15px;
+            padding: 8px 15px;
+            background-color: var(--color-white);
+            border: 1px solid var(--color-gray-100);
+            box-shadow: var(--shadow-elevation-1);
+            max-width: var(--card-max-width);
+            /* 与控制面板和内容卡片宽度一致 */
+            margin-bottom: 10px;
+        }
+
+
+        #randomPathBox {
+            background-color: var(--color-white);
+            border: 1px solid var(--color-gray-100);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            /* 优化：与 .content-card 保持统一的上下边距 */
+            margin: 8px auto 15px auto;
+            max-width: var(--card-max-width);
+            width: 100%;
+            box-shadow: var(--shadow-elevation-1);
+        }
+
+        #randomPathBox p {
+            position: relative;
+            padding: 4px 0 4px 30px;
+            margin: 6px 0;
+            font-size: 15px;
+            font-weight: 400;
+            white-space: pre-line;
+            border-left: 3px solid var(--color-blue-600);
+            border-radius: 0;
+        }
+
+        .dot {
+            position: absolute;
+            left: 10px;
+            font-size: 20px;
+            line-height: 1;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--color-blue-600);
+            font-weight: 500;
+        }
+
+        .question-answer {
+            font-weight: 600;
+            color: var(--color-blue-600);
+            margin-right: 5px;
+            /* 增大字号 */
+            font-size: 22px;
+        }
+
+        /* 题目内容本身 */
+        .content,
+        .answer-content {
+            font-weight: 400;
+            white-space: pre-line;
+            color: var(--color-gray-900);
+            /* 增大字号，使题目醒目 */
+            font-size: 20px;
+            line-height: 1.8;
+            /* 增加行高，提升可读性 */
+        }
+
+        /* 遮罩/墨镜效果 */
+        .masked {
+            color: transparent !important;
+            text-shadow: 0 0 12px rgba(0, 0, 0, 0.8) !important;
+            user-select: none;
+        }
+
+        /* ====================================
+        6. 图片容器与格言
+        ==================================== */
+        #imageContainer {
+            display: none;
+            text-align: center;
+            border: 1px solid var(--color-gray-100);
+            /* 优化：与 .content-card 保持统一的上下边距 */
+            margin: 8px auto 15px auto;
+            padding: 15px;
+            background-color: var(--color-white);
+            width: 100%;
+            max-width: var(--card-max-width);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-elevation-1);
+        }
+
+        #imageContainer img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 10px auto;
+            border-radius: 4px;
+        }
+
+        #quote {
+            position: fixed;
+            bottom: 10px;
+            right: 20px;
+            font-size: 13px;
+            font-style: italic;
+            color: var(--color-gray-700);
+            opacity: 0.8;
+            font-family: Georgia, serif;
+        }
+
+        /* ====================================
+        7. 响应式设计 (RWD)
+        ==================================== */
+        @media (max-width: 768px) {
+            body {
+                padding-top: 100px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            #controlPanel {
+                flex-direction: column;
+                gap: 10px;
+                padding: 15px;
+                max-width: 100%;
+                border-radius: 0;
+                margin-bottom: 10px;
+            }
+
+            #controlPanel select,
+            #controlPanel input {
+                width: 100%;
+                box-sizing: border-box;
+                min-width: unset;
+                flex: 1 1 100%;
+                max-width: none;
+            }
+
+            #fileInput {
+                padding: 10px 14px;
+            }
+
+            #topRightButtons {
+                position: absolute;
+                top: 15px;
+                right: 15px;
+                gap: 5px;
+            }
+
+            button {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+
+            .content,
+            .answer-content {
+                font-size: 18px;
+                /* 手机上字号略小 */
+            }
+
+            .content-card,
+            #randomPathBox,
+            #imageContainer,
+            #pathDisplay {
+                padding: 15px;
+                margin-left: 10px;
+                margin-right: 10px;
+                max-width: none;
+                margin-top: 5px;
+                margin-bottom: 10px;
+            }
+
+            #quote {
+                font-size: 12px;
+                text-align: center;
+                right: 10px;
+                left: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>笨笨的复习中心</h1>
+    <div id="controlPanel">
+        <input type="file" id="fileInput" accept=".json" />
+
+        <select id="languageSelect">
+            <option value="none">关闭音频</option>
+            <option value="en">英语</option>
+            <option value="es">西班牙语</option>
+            <option value="fr">法语</option>
+            <option value="ja">日语</option>
+            <option value="ru">俄语</option>
+            <option value="de">德语</option>
+            <option value="ko">韩语</option>
+            <option value="zh-cn">汉语</option>
+            <option value="ar">阿拉伯语</option>
+            <option value="en-uk">英语（英式）</option>
+        </select>
+
+        <select id="drawMode">
+            <option value="random">随机抽取</option>
+            <option value="sequential">按顺序抽取</option>
+        </select>
+
+    </div>
+
+    <div id="topRightButtons">
+        <button id="backButton" style="visibility:hidden">返回上一级</button>
+        <button id="toggleLevelsButton">显示层级</button>
+        <button id="timeButton">显示时间信息</button>
+    </div>
+
+
+    <div id="pathDisplay" class="content-card"></div>
+    <div id="jsonDisplay"></div>
+    <div id="randomPathBox"></div>
+    <div id="questionBox" class="content-card"></div>
+    <div id="imageContainer"></div>
+    <div id="answerBox" class="content-card"></div>
+
+    <div id="quote">"We do not learn from experience... we learn from reflecting on experience." — John Dewey</div>
+
+
+    <script>
+        let currentData = null;
+        let stack = [];
+        let path = [];
+        let questionList = [];
+        let randomPath = [];
+        let currentIndex = 0;
+        let showQuestion = true;
+        let levelsVisible = true;
+        let questionCount = 0;
+        let selectedLanguage = 'none';
+        let currentAudio = null;
+        let usedQuestions = [];
+        let drawMode = 'random'; // 默认抽取模式为随机
+        let currentSequentialIndex = 0;
+        const programStartTime = new Date();
+
+        // 音效路径
+        const soundEffectPath = './sound_effect.mp3';
+
+        document.addEventListener('DOMContentLoaded', applySoundSetting);
+        // 确保页面加载时 jsonDisplay 初始是空的，只在文件未选时显示提示
+        document.addEventListener('DOMContentLoaded', function () {
+            // 这里可以添加一个逻辑，判断文件是否已经加载，如果未加载，显示提示。
+            // 但根据您的要求，我将保持其为空，直到用户选择文件。
+        });
+
+
+        // 工具：当前所在层级（= 当前 path 长度）
+        function getCurrentDepth() {
+            return Array.isArray(path) ? path.length : 0;
+        }
+
+        // 监听语言选择变化
+        document.getElementById('languageSelect').addEventListener('change', function () {
+            selectedLanguage = this.value; // 更新选择的语言
+        });
+
+        // 是否启用声音（默认 true）；从本地存储恢复
+        let soundEnabled = JSON.parse(localStorage.getItem('soundEnabled') ?? 'true');
+
+        // 应用静音状态到当前主音频
+        function applySoundSetting() {
+            if (currentAudio) currentAudio.muted = !soundEnabled;
+            document.querySelectorAll('audio, video').forEach(el => {
+                el.muted = !soundEnabled;
+            });
+        }
+
+        // 切换静音状态
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            localStorage.setItem('soundEnabled', JSON.stringify(soundEnabled));
+            applySoundSetting();
+            console.log(soundEnabled ? '声音：已开启' : '声音：已关闭');
+        }
+
+        // 停止当前音频播放
+        function stopCurrentAudio() {
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio = null;
+            }
+        }
+
+
+        // 播放音频
+        function playAudio(fileURL) {
+            stopCurrentAudio();
+            currentAudio = new Audio(fileURL);
+            currentAudio.muted = !soundEnabled;
+            currentAudio.play().catch(err => {
+                console.error('主音频播放失败:', err);
+            });
+        }
+
+        // 播放本地音效
+        function playLocalAudio() {
+            const audio = new Audio(soundEffectPath);
+            audio.play().catch((error) => {
+                console.error('音效播放失败: ', error);
+            });
+        }
+
+        // 调用 Flask API 生成音频并播放
+        function generateAudio(text, language) {
+            const processedText = text.replace(/[_*]/g, '');
+
+            fetch('http://127.0.0.1:5001/generate_audio', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ text: text, language: language }),
+            })
+                .then(response => response.blob())
+                .then(blob => {
+                    const url = URL.createObjectURL(blob);
+                    playAudio(url);
+                })
+                .catch((error) => {
+                    console.error('音频生成出错: ', error);
+                });
+        }
+        let maskEnabled = false;
+
+        function applyMask() {
+            // 在 .item-key 上也启用遮罩
+            const contentElements = document.querySelectorAll('.content, .answer-content, .item-value, .item-key');
+            contentElements.forEach(el => {
+                if (maskEnabled) {
+                    el.classList.add('masked');
+                } else {
+                    el.classList.remove('masked');
+                }
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.altKey && e.key.toLowerCase() === 'm') {
+                e.preventDefault();
+                maskEnabled = !maskEnabled;
+                applyMask();
+            }
+            // Alt + N → 静音/恢复
+            if (e.altKey && e.key.toLowerCase() === 'n') {
+                e.preventDefault();
+                toggleSound();
+            }
+
+        });
+
+
+        // 文件读取功能
+        document.getElementById('fileInput').addEventListener('change', function (event) {
+            const file = event.target.files[0];
+            if (file && file.type === "application/json") {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const content = e.target.result;
+                    try {
+                        const json = JSON.parse(content);
+                        currentData = json;
+                        stack = [];
+                        path = [];
+                        updatePathDisplay();
+                        displayKeys(json);
+                        questionList = [];
+                        traverseJson(currentData, path);
+                        // 确保返回按钮初始隐藏
+                        document.getElementById('backButton').style.visibility = 'hidden';
+
+                    } catch (error) {
+                        alert('JSON 文件解析失败：' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            } else {
+                alert('请选择一个 JSON 文件');
+            }
+        });
+
+        // 初始化，递归遍历 JSON 对象并生成当前子集问题列表
+        function traverseJson(data, currentPath = []) {
+            questionList = [];
+            collectQuestions(data, currentPath);
+            resetDrawState(); // 重新收集后，重置抽题状态
+        }
+
+        // 遍历并收集当前子集中的问题
+        function collectQuestions(data, currentPath) {
+            for (const key in data) {
+                if (data.hasOwnProperty(key)) {
+                    const value = data[key];
+                    let newPath = currentPath.concat(key);
+                    if (typeof value === 'object' && value !== null) {
+                        collectQuestions(value, newPath);
+                    } else if (typeof value === 'string' || typeof value === 'number') {
+                        questionList.push({ question: key, answer: value, path: newPath });
+                    }
+                }
+            }
+        }
+
+
+        // 显示当前对象的键，并允许点击进入子集
+        function displayKeys(data) {
+            const jsonDisplay = document.getElementById('jsonDisplay');
+            jsonDisplay.classList.remove('fade-in');
+            void jsonDisplay.offsetWidth;
+            jsonDisplay.classList.add('fade-in');
+            jsonDisplay.innerHTML = '';
+
+            if (typeof data === 'object' && data !== null) {
+                for (const key in data) {
+                    if (data.hasOwnProperty(key)) {
+                        const item = document.createElement('div');
+                        item.className = 'item';
+                        if (typeof data[key] !== 'object') {
+                            item.innerHTML = `
+        <div class="item-key">${key}</div>
+        <hr class="item-divider">
+        <div class="item-value">${data[key]}</div>
+    `;
+                        } else {
+                            // 如果是子集，只显示键
+                            item.innerHTML = `<div class="item-key">${key}</div>`;
+                        }
+
+                        item.addEventListener('click', () => {
+                            playLocalAudio();
+                            if (typeof data[key] === 'object' && data[key] !== null) {
+
+                                stack.push(data);
+                                path.push(key);
+                                updatePathDisplay();
+                                currentData = data[key];
+
+                                displayKeys(currentData);
+                                traverseJson(currentData, path);
+                                document.getElementById('backButton').style.visibility = 'visible';
+                            }
+                        });
+                        jsonDisplay.appendChild(item);
+                    }
+                }
+            }
+            applyMask();
+        }
+
+
+        function containsImage(key) {
+            return /[\【\[](.+?)[\】\]]/.test(key);
+        }
+        function displayImageIfExists(key) {
+            const imageContainer = document.getElementById('imageContainer');
+            const basePath = 'D:/MyDesktop/截图笔记/';
+            const match = key.match(/[\【\[](.+?)[\】\]]/);
+
+
+            if (match) {
+                const fileName = match[1];
+                const imagePath = basePath + fileName;
+
+                const img = new Image();
+                img.src = imagePath;
+
+                img.onload = function () {
+                    imageContainer.innerHTML = '';
+                    imageContainer.appendChild(img);
+                    imageContainer.style.display = 'block';
+                };
+
+                img.onerror = function () {
+                    imageContainer.style.display = 'none';
+                };
+            } else {
+                imageContainer.style.display = 'none';
+            }
+        }
+
+        // 更新用户路径显示
+        function updatePathDisplay() {
+            const pathDisplay = document.getElementById('pathDisplay');
+            if (pathDisplay) {
+                pathDisplay.innerHTML = '当前路径: ' + (path.length > 0 ? path.join(' / ') : '顶级');
+                pathDisplay.style.visibility = 'visible';
+            }
+            // 检查路径中是否有图片引用
+            displayImagesFromPath();
+        }
+        // 检查路径中的键是否包含图片引用，并显示图片
+        function displayImagesFromPath() {
+            const images = [];
+            for (const key of path) {
+                const match = key.match(/[\【\[](.+?)[\】\]]/);
+                if (match) {
+                    images.push(match[1]);
+                }
+            }
+            if (images.length > 0) {
+                displayImages(images);
+            } else {
+                // 如果没有图片，需要隐藏 imageContainer
+                const imageContainer = document.getElementById('imageContainer');
+                imageContainer.style.display = 'none';
+            }
+        }
+
+        // 显示图片
+        function displayImages(imageNames) {
+            const imageContainer = document.getElementById('imageContainer');
+            const basePath = 'D:/MyDesktop/截图笔记/'; // 修改为您的图片存放路径
+            imageContainer.innerHTML = ''; // 清空之前的内容
+
+            let imagesLoaded = 0;
+
+            imageNames.forEach(fileName => {
+                const imagePath = basePath + fileName;
+                const img = new Image();
+                img.src = imagePath;
+
+                img.onload = function () {
+                    imageContainer.appendChild(img);
+                    imagesLoaded++;
+                    imageContainer.style.display = 'block';
+                };
+
+                img.onerror = function () {
+                    console.error('图片加载失败：' + imagePath);
+                };
+            });
+
+            // 如果没有任何图片成功加载，则隐藏 imageContainer
+            setTimeout(() => {
+                if (imagesLoaded === 0 && imageContainer.children.length === 0) {
+                    imageContainer.style.display = 'none';
+                }
+            }, 500); // 设置一个延时，确保图片有足够的时间加载
+        }
+
+        const drawModeSelect = document.getElementById('drawMode');
+
+        document.getElementById('drawMode').addEventListener('change', function () {
+            drawMode = this.value;
+            console.log(`当前抽取模式: ${drawMode}`);
+        });
+
+        function resetDrawState() {
+            usedQuestions = [];
+            currentSequentialIndex = 0;
+        }
+
+        function getRandomQuestion() {
+            if (questionList.length === 0) {
+                alert('当前路径下没有题目！');
+                return null;
+            }
+            if (usedQuestions.length >= questionList.length) {
+                alert('当前路径下所有题目都考察完毕！');
+                return null;
+            }
+
+            let selectedIndex = null;
+            let selectedQuestion = null;
+
+            if (drawMode === 'random') {
+                let randomIndex;
+                do {
+                    randomIndex = Math.floor(Math.random() * questionList.length);
+                } while (usedQuestions.includes(randomIndex));
+                usedQuestions.push(randomIndex);
+                selectedIndex = randomIndex;
+                selectedQuestion = questionList[randomIndex];
+
+            } else if (drawMode === 'sequential') {
+                selectedQuestion = questionList[currentSequentialIndex];
+                usedQuestions.push(currentSequentialIndex);
+                selectedIndex = currentSequentialIndex;
+                currentSequentialIndex++;
+                if (currentSequentialIndex >= questionList.length) {
+                    // 如果顺序到底，从头开始
+                    currentSequentialIndex = 0;
+                }
+            }
+
+            if (!selectedQuestion) return null;
+
+            // randomPath 只记录父路径，移除题目键本身
+            randomPath = selectedQuestion.path.slice(path.length, -1);
+
+            questionCount++;
+            currentIndex = selectedIndex;
+            return selectedQuestion;
+        }
+
+        function switchToNewSubset(newSubset) {
+            questionList = newSubset;
+            resetDrawState();
+        }
+        // 显示随机题目的路径
+        function updateRandomPathDisplay() {
+            const randomPathBox = document.getElementById('randomPathBox');
+            randomPathBox.innerHTML = ''; // 清空旧的路径内容
+
+            if (randomPath.length === 0) {
+                // 如果没有子路径需要展示，隐藏路径框
+                randomPathBox.style.visibility = 'hidden';
+                return;
+            }
+
+            randomPath.forEach(level => {
+                const p = document.createElement('p');
+                p.style.position = 'relative';
+
+                p.innerHTML = `<span class="dot">•</span><span class="content">${formatTextWithLineBreaks(level)}</span>`;
+                randomPathBox.appendChild(p);
+            });
+            randomPathBox.style.visibility = 'visible';
+
+            // 检查随机路径中是否有图片引用
+            displayImagesFromRandomPath();
+            applyMask();
+
+        }
+        // 检查随机路径中的键是否包含图片引用，并显示图片
+        function displayImagesFromRandomPath() {
+            const images = [];
+            for (const key of randomPath) {
+                const match = key.match(/[\【\[](.+?)[\】\]]/);
+                if (match) {
+                    images.push(match[1]);
+                }
+            }
+            if (images.length > 0) {
+                displayImages(images);
+            } else {
+                // 如果没有图片，需要隐藏 imageContainer
+                const imageContainer = document.getElementById('imageContainer');
+                imageContainer.style.display = 'none';
+            }
+        }
+
+        // 将文本中的 '\n' 转换为 HTML 中的换行 <br>
+        function formatTextWithLineBreaks(text) {
+            return text.toString().replace(/\n/g, '<br>'); // 确保输入是字符串
+        }
+
+        // 滚动到页面底部
+        function scrollToBottom() {
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+
+        // 按键处理逻辑
+        document.addEventListener('keydown', function (event) {
+            // Ctrl + Space: 重播音频
+            if (event.ctrlKey && event.code === 'Space') {
+                event.preventDefault();
+                if (currentAudio) {
+                    currentAudio.currentTime = 0;
+                    currentAudio.play().catch((error) => {
+                        console.error('音频重新播放失败: ', error);
+                    });
+                }
+            }
+            // Alt + P: 暂停/播放音频
+            if (event.altKey && event.key.toLowerCase() === 'p') {
+                event.preventDefault();
+                if (currentAudio) {
+                    if (currentAudio.paused) {
+                        currentAudio.play().catch((error) => {
+                            console.error('音频继续播放失败: ', error);
+                        });
+                    } else {
+                        currentAudio.pause();
+                    }
+                }
+            }
+
+            // Enter: 抽取题目/显示答案
+            if (event.key === 'Enter' && questionList.length > 0) {
+                event.preventDefault();
+                playLocalAudio();
+                const questionBox = document.getElementById('questionBox');
+                const answerBox = document.getElementById('answerBox');
+                const jsonDisplay = document.getElementById('jsonDisplay');
+                const backButton = document.getElementById('backButton');
+                const toggleLevelsButton = document.getElementById('toggleLevelsButton');
+                const randomPathBox = document.getElementById('randomPathBox');
+
+                if (showQuestion) {
+                    const questionData = getRandomQuestion();
+                    if (questionData === null) {
+                        return; // 所有题目都已抽取完毕，停止处理
+                    }
+                    questionBox.innerHTML = `<span class="question-answer">题目：</span><span class="content">${formatTextWithLineBreaks(questionData.question)}</span>`;
+                    questionBox.style.visibility = 'visible';
+                    answerBox.style.visibility = 'hidden';
+
+                    updateRandomPathDisplay(); // 显示随机路径
+
+                    displayImageIfExists(questionData.question);
+
+                    const containsJapanese = (text) => /[\u3040-\u309F\u30A0-\u30FF]/.test(text);
+                    const containsChinese = (text) => /[\u4E00-\u9FFF\u3400-\u4DBF\u20000-\u2A6DF]/.test(text);
+
+                    // 自动播放题目音频
+                    if (selectedLanguage !== 'none') {
+                        let shouldGenerate = true;
+                        if (selectedLanguage === 'ja' && !containsJapanese(questionData.question)) shouldGenerate = false;
+                        if (selectedLanguage === 'zh-cn' && !containsChinese(questionData.question)) shouldGenerate = false;
+
+                        if (shouldGenerate) generateAudio(questionData.question, selectedLanguage);
+                    }
+
+
+                } else {
+                    answerBox.innerHTML = `<span class="question-answer">答案：</span><span class="answer-content">${formatTextWithLineBreaks(questionList[currentIndex].answer.toString())}</span>`;
+                    answerBox.style.visibility = 'visible';
+                    scrollToBottom();
+
+                    // 自动播放答案音频
+                    if (selectedLanguage !== 'none') {
+                        generateAudio(questionList[currentIndex].answer.toString(), selectedLanguage);
+                    }
+                }
+                showQuestion = !showQuestion;
+
+                jsonDisplay.style.display = 'none';
+                backButton.style.display = 'none';
+                toggleLevelsButton.style.visibility = 'visible';
+            }
+
+            // Tab: 返回上一级/切换到层级显示
+            if (event.key === 'Tab') {
+                event.preventDefault();
+                playLocalAudio();
+
+                const jsonDisplay = document.getElementById('jsonDisplay');
+                const toggleBtn = document.getElementById('toggleLevelsButton');
+
+                if (jsonDisplay.style.display === 'none' || jsonDisplay.style.display === '') {
+                    // 显示层级
+                    jsonDisplay.style.display = 'block';
+                    toggleBtn.textContent = '隐藏层级';
+                }
+
+                // 清空抽取状态
+                usedQuestions.length = currentSequentialIndex = questionCount = 0;
+
+                goBack();
+            }
+        });
+
+        document.addEventListener('mousedown', function (event) {
+            const isControl = document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT';
+
+            // 鼠标按钮 4 (后退)
+            if (event.button === 4) {
+                event.preventDefault();
+                if (!isControl) {
+                    playLocalAudio();
+                    goBack();
+                }
+            }
+            // 鼠标按钮 3 (前进) - 映射为滚动到底部
+            else if (event.button === 3) {
+                event.preventDefault();
+                window.scrollTo({
+                    top: document.body.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }
+        });
+
+        // 返回上一级的函数封装
+        function goBack() {
+            if (stack.length > 0) {
+                currentData = stack.pop(); // 返回上一级
+                path.pop(); // 更新用户手动选择的路径
+                updatePathDisplay(); // 更新路径显示
+                displayKeys(currentData); // 重新显示当前层的键
+                traverseJson(currentData, path); // 重新生成当前层的题目列表
+
+            }
+            if (stack.length === 0) {
+                document.getElementById('backButton').style.visibility = 'hidden'; // 隐藏返回按钮
+            }
+            // 清除题目显示
+            document.getElementById('questionBox').style.visibility = 'hidden';
+            document.getElementById('answerBox').style.visibility = 'hidden';
+            document.getElementById('randomPathBox').style.visibility = 'hidden';
+            document.getElementById('imageContainer').style.display = 'none';
+            showQuestion = true; // 重置状态为抽取题目
+
+        }
+
+        // 绑定返回按钮事件
+        document.getElementById('backButton').addEventListener('click', () => {
+            playLocalAudio();
+            goBack();
+        });
+
+
+        // 显示时间信息的按钮功能
+        document.getElementById('timeButton').addEventListener('click', () => {
+
+            playLocalAudio(); // 播放音效
+            const currentTime = new Date();
+            const timeElapsed = Math.floor((currentTime - programStartTime) / 1000);
+            const minutes = Math.floor(timeElapsed / 60);
+            const seconds = timeElapsed % 60;
+
+            const currentDepth = getCurrentDepth();
+
+            alert(`
+当前北京时间: ${currentTime.toLocaleTimeString()}
+程序运行时长: ${minutes} 分钟 ${seconds} 秒
+抽取题目数量: ${questionCount} 个
+当前层级: 第 ${currentDepth} 层
+`);
+        });
+
+        document.getElementById('toggleLevelsButton').addEventListener('click', toggleLevelsDisplay);
+
+        function toggleLevelsDisplay() {
+            const jsonDisplay = document.getElementById('jsonDisplay');
+            const toggleBtn = document.getElementById('toggleLevelsButton');
+
+            if (jsonDisplay.style.display === 'none' || jsonDisplay.style.display === '') {
+                jsonDisplay.style.display = 'block';
+                toggleBtn.textContent = '隐藏层级';
+                // 确保回到层级显示时，隐藏题目相关内容
+                document.getElementById('questionBox').style.visibility = 'hidden';
+                document.getElementById('answerBox').style.visibility = 'hidden';
+                document.getElementById('randomPathBox').style.visibility = 'hidden';
+                document.getElementById('imageContainer').style.display = 'none';
+                document.getElementById('backButton').style.display = 'flex'; // 重新显示返回按钮
+                showQuestion = true; // 重置状态
+            } else {
+                jsonDisplay.style.display = 'none';
+                toggleBtn.textContent = '显示层级';
+                document.getElementById('backButton').style.display = 'none'; // 隐藏返回按钮
+            }
+        }
+
+        // 初始隐藏不需要的元素
+        document.getElementById('questionBox').style.visibility = 'hidden';
+        document.getElementById('answerBox').style.visibility = 'hidden';
+        document.getElementById('randomPathBox').style.visibility = 'hidden';
+        document.getElementById('pathDisplay').style.visibility = 'hidden';
+        document.getElementById('backButton').style.visibility = 'hidden';
+
+    </script>
+</body>
+
+</html>

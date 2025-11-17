@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <title>录入系统Keater</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* 🎨 全局样式优化 */
+        body {
+            font-family: "Microsoft Yahei", "Segoe UI", "PingFang SC", sans-serif;
+            font-size: 17px;
+            /* 居中内容，并添加上下边距 */
+            margin: 0;
+            padding: 50px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+            /* 保持动态背景，但颜色略微柔和 */
+            background: linear-gradient(-45deg, #F0F4C3, #B3E5FC, #FFE082, #FFCCBC);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        #deleteZone {
+            display: flex;
+            align-items: center;
+            /* 垂直居中图标 */
+            justify-content: center;
+            /* 水平居中图标 */
+            font-size: 24px;
+            /* 图标大小 */
+            width: 44px;
+            /* 宽度和高度与按钮匹配，使其更具点击/拖放目标感 */
+            height: 44px;
+            cursor: pointer;
+            border: 2px solid #ccc;
+            /* 初始边框 */
+            border-radius: 6px;
+            /* 圆角与按钮保持一致 */
+            background-color: #f7f7f7;
+            transition: all 0.2s ease;
+        }
+
+        /* 拖动悬停时的视觉反馈 */
+        #deleteZone:hover {
+            background-color: #ffdddd;
+            /* 轻微变红 */
+            border-color: #f44336;
+            /* 边框变红 */
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* 统一容器，限制最大宽度，使其在宽屏上也美观 */
+        .main-wrapper {
+            width: 90%;
+            max-width: 800px;
+            /* 集中内容 */
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+            /* 🌟 修改: 移除 padding, 让内部的 .container 和 .header-controls 来控制 */
+            padding: 0;
+        }
+
+        /* 优化后的 .container 作为卡片背景 */
+        .container {
+            backdrop-filter: blur(8px);
+            /* 略微减弱模糊效果 */
+            background-color: rgba(255, 255, 255, 0.5);
+            /* 透明度略增，提升内容对比度 */
+            border-radius: 12px;
+            /* 🌟 核心修改: 保持 padding: 20px */
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            /* 与标题分离 */
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 36px;
+            font-weight: 700;
+            color: #333;
+            margin: 0;
+            margin-bottom: 30px;
+            /* 核心修改：添加阴影，实现立体效果 */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 🚀 核心修改：用于包裹左右两边，实现完美对齐 */
+        .header-controls {
+            display: flex;
+            justify-content: space-between;
+            /* 关键：文件选择器靠左，按钮靠右 */
+            align-items: center;
+            /* 关键：所有子项垂直居中对齐 */
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 20px;
+            /* 🌟 核心修改: 移除 padding */
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* 左侧：文件选择和名称区域 */
+        .file-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            /* 🌟 核心修改: 设置为 20px，匹配 .container 的内边距 */
+            padding-left: 20px;
+        }
+
+        /* 右侧：操作按钮区域 */
+        .top-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            /* 🌟 核心修改: 设置为 20px，匹配 .container 的内边距 */
+            padding-right: 20px;
+        }
+
+        /* 按钮样式统一美化 (时间信息, 保存修改) */
+        #timeButton,
+        #saveButton {
+            font-size: 16px;
+            /* 🌟 核心修改：统一 padding 确保对齐，并保留高度设置 */
+            padding: 10px 15px;
+            background-color: #64B5F6;
+            /* 统一蓝色系，更专业 */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: static;
+            top: auto;
+            right: auto;
+            white-space: nowrap;
+            height: 44px;
+            box-sizing: border-box;
+        }
+
+        #saveButton {
+            background-color: #4CAF50;
+            /* 绿色更适合保存操作 */
+        }
+
+        #saveButton:hover {
+            background-color: #43A047;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        #timeButton:hover {
+            background-color: #42A5F5;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 核心修改：文件选择器按钮样式 (已改为高对比度绿色) */
+        .file-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: auto;
+            background-color: #8BC34A;
+            /* 鲜绿色，高对比度 */
+            color: white;
+            /* 白色字体 */
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: center;
+            border: 1px solid #7CB342;
+            transition: background 0.2s ease;
+            white-space: nowrap;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            height: 44px;
+            box-sizing: border-box;
+        }
+
+        .file-label:hover {
+            background-color: #7CB342;
+            /* 悬停颜色 */
+        }
+
+        .file-name {
+            font-size: 15px;
+            color: #424242;
+            font-style: italic;
+            flex-grow: 1;
+            /* 占据剩余空间 */
+            text-align: left;
+            /* 靠左对齐 */
+        }
+
+        /* 核心输入和展示区域 */
+        #container {
+            display: flex;
+            justify-content: center;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            /* 充满父容器 */
+        }
+
+        /* 路径显示和输入框 */
+        #pathDisplay,
+        #questionInput,
+        #answerInput,
+        #imageContainer {
+            width: 100%;
+            /* 占满 .container 的宽度 */
+            margin: 10px 0;
+            padding: 15px;
+            min-height: 100px;
+            background-color: #FFFFFF;
+            /* 纯白背景，增加对比度 */
+            font-size: 18px;
+            border: 1px solid #E0E0E0;
+            border-radius: 8px;
+            resize: none;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+            box-sizing: border-box;
+            /* 确保 padding 不增加宽度 */
+        }
+
+        #pathDisplay {
+            background-color: #E8EAF6;
+            /* 浅蓝背景，区分于输入框 */
+            color: #3949AB;
+            /* 深蓝字体 */
+            font-weight: bold;
+            padding: 10px 15px;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        /* 列表父容器 */
+        #jsonDisplay {
+            width: 100%;
+            margin: 0;
+            /* 🌟 核心修改：移除左右 margin */
+            padding: 0;
+        }
+
+        /* 列表项（Item）优化 - 修复内容溢出 */
+        .item {
+            cursor: pointer;
+            color: #333;
+            background-color: #FFFFFF;
+            /* 纯白背景 */
+            padding: 12px 18px;
+            /* 列表项内容的内边距 */
+            margin: 10px 0;
+            /* 🌟 核心修改：移除左右 margin，确保列表项充满父容器宽度 */
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            /* 🌟 核心修改：确保列表项占据 100% 宽度 */
+            text-align: left;
+            font-size: 17px;
+            border: 1px solid #eee;
+            white-space: pre-line;
+            box-sizing: border-box;
+            /* 🌟 关键：确保 padding 不导致 100% 宽度溢出 */
+        }
+
+        .item:hover {
+            background-color: #F5F5F5;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .item-divider {
+            border: none;
+            border-top: 1px solid #B0BEC5;
+            /* 更明显的分割线 */
+            margin: 8px 0;
+        }
+
+        .item-key {
+            font-weight: bold;
+            color: #212121;
+            /* 更深的颜色 */
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .item-value {
+            white-space: pre-line;
+            color: #424242;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* 图片容器优化 */
+        #imageContainer {
+            padding: 15px;
+            background-color: #F8F8F8;
+            border: 1px dashed #BDBDBD;
+            /* 虚线边框，更像一个占位符 */
+            text-align: center;
+        }
+
+        #imageContainer img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            /* 居中 */
+            margin: 10px auto;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 底部引用文字 */
+        #quote {
+            position: fixed;
+            bottom: 10px;
+            right: 15px;
+            font-size: 14px;
+            color: #757575;
+            opacity: 0.8;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        .fade-in {
+            animation: fadeInZoom 0.4s ease;
+        }
+
+        @keyframes fadeInZoom {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* -------------------- 侧边栏和按钮样式 -------------------- */
+
+        /* 搜索开关按钮 */
+        .toggle-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            /* 确保在所有内容之上 */
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: none;
+            background-color: #4CAF50;
+            /* 绿色系，突出功能 */
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-button:hover {
+            background-color: #66BB6A;
+            transform: scale(1.05);
+        }
+
+        /* 侧边栏容器 */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 350px;
+            /* 侧边栏宽度 */
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            box-shadow: -4px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 20px;
+            box-sizing: border-box;
+            /* 默认隐藏在屏幕外 */
+            transform: translateX(100%);
+            transition: transform 0.3s ease-out;
+            display: flex;
+            /* 使用 flex 布局垂直排列内容 */
+            flex-direction: column;
+        }
+
+        /* 侧边栏打开状态 */
+        #sidebar.open {
+            transform: translateX(0);
+        }
+
+        /* 侧边栏头部 */
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        #closeSidebar {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #757575;
+        }
+
+        /* 搜索输入框 */
+        #searchInput {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        /* 搜索结果区域 */
+        #searchResults {
+            flex-grow: 1;
+            /* 占据剩余空间 */
+            overflow-y: auto;
+            /* 允许滚动 */
+        }
+
+        .search-tip {
+            color: #757575;
+            font-style: italic;
+            text-align: center;
+            padding-top: 20px;
+        }
+
+        /* 搜索结果项 */
+        .search-result-item {
+            background-color: #f5f5f5;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            border-left: 4px solid #64B5F6;
+            transition: background-color 0.2s;
+            font-size: 15px;
+        }
+
+        .search-result-item:hover {
+            background-color: #e0e0e0;
+        }
+
+        .result-path {
+            font-size: 12px;
+            color: #424242;
+            margin-top: 5px;
+            word-break: break-all;
+        }
+
+        .result-keyword-highlight {
+            font-weight: bold;
+            color: #f44336;
+            /* 红色高亮关键词 */
+        }
+
+        /* 左侧开关按钮 */
+        #leftToggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            /* 确保在侧边栏之上 */
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: none;
+            background-color: #FF9800;
+            /* 橙色系 */
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        #leftToggle:hover {
+            background-color: #FB8C00;
+            transform: scale(1.05);
+        }
+
+        /* 左侧侧边栏容器 */
+        #leftSidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 300px;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            padding: 20px 15px;
+            box-sizing: border-box;
+            /* 默认隐藏在屏幕左侧外 */
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-out;
+            overflow-y: auto;
+        }
+
+        /* 侧边栏打开状态 */
+        #leftSidebar.open {
+            transform: translateX(0);
+        }
+
+        /* 侧边栏模块标题 */
+        .sidebar-section-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 5px;
+            margin-top: 25px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 侧边栏数据项样式 */
+        .data-item {
+            padding: 5px 0;
+            font-size: 0.95em;
+            color: #444;
+        }
+
+        .data-item span.value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* 投资走势颜色 */
+        .stock-up {
+            color: #e53935;
+            font-weight: bold;
+        }
+
+        /* 红色 */
+        .stock-down {
+            color: #43a047;
+            font-weight: bold;
+        }
+
+        /* 绿色 */
+        .stock-flat {
+            color: #555;
+        }
+
+        #todoListContainer {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 5px 0;
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/solarlunar"></script>
+
+</head>
+
+<body>
+    <button id="leftToggle" title="显示实时信息">📊</button>
+
+    <div id="leftSidebar">
+
+        <div class="sidebar-section-title">
+            今日待办 (To-Do)
+            <button onclick="getToDoList()"
+                style="font-size: 14px; padding: 5px 10px; background-color: #64B5F6; color: white; border: none; border-radius: 4px; cursor: pointer;">🔄
+                刷新</button>
+        </div>
+        <div id="todoListContent">
+            <div id="todoListContainer">点击刷新或加载中...</div>
+        </div>
+
+
+    </div>
+    <button id="searchToggle" class="toggle-button" title="搜索笔记 (Ctrl+F)">🔍</button>
+    <div class="main-wrapper">
+
+        <h1>笨笨的笔记助手KEATER</h1>
+
+        <div class="header-controls">
+            <div class="file-controls">
+                <label for="fileInput" class="file-label">📁 选择 JSON 文件</label>
+                <input type="file" id="fileInput" accept=".json" style="display: none;">
+                <div id="fileNameDisplay" class="file-name">未选择文件</div>
+            </div>
+
+            <div class="top-controls">
+                <button id="timeButton">📅 时间信息</button>
+                <button id="saveButton">💾 保存修改</button>
+                <div id="deleteZone">🗑️</div>
+            </div>
+        </div>
+
+        <div id="sidebar">
+            <div class="sidebar-header">
+                <button id="returnFromSearch" title="返回 (Alt+Shift+B)"
+                    style="font-size: 18px; padding: 5px 10px; margin-right: 10px; visibility: hidden;">↩️ 返回</button>
+                <h3>笔记搜索</h3>
+                <button id="closeSidebar">✕</button>
+            </div>
+            <input type="text" id="searchInput" placeholder="输入关键词搜索..." autocomplete="off">
+            <div id="searchResults">
+                <p class="search-tip">输入关键词开始搜索...</p>
+            </div>
+        </div>
+
+
+        <div id="container" class="container">
+            <div id="pathDisplay">当前路径: 顶级</div>
+
+            <div id="imageContainer" style="display: none;"></div>
+
+            <div id="jsonDisplay">请先选择一个 JSON 文件</div>
+            <textarea id="questionInput" placeholder="输入问题 (Enter 确认，Tab 返回上一级)"></textarea>
+            <textarea id="answerInput" placeholder="输入答案 (留空则创建子集)"></textarea>
+        </div>
+
+    </div>
+    <div id="quote">"Writing is the painting of the voice." — Voltaire</div>
+
+    <audio id="audioEffect" src="sound_effect.mp3"></audio>
+
+</body>
+
+</html>
+<script>
+    let currentData = null;
+    let stack = []; // 用于存储导航的路径
+    let path = []; // 用于记录用户手动选择的路径
+    let jsonObject = null; // 存储整个 JSON 对象以便保存修改
+    let isSaved = false; // 标记是否点击了保存按钮
+    let filePath = ''; // 保存文件路径
+    const programStartTime = new Date(); // 记录程序启动时间
+    const audio = document.getElementById('audioEffect'); // 音效元素
+    let keyValueCount = 0; // 用来记录键值对的个数
+
+    let searchHistoryStack = [];
+    // 🚀 全局变量：存储当前被拖动的键
+    let draggedKey = null;
+    // 搜索延迟计时器 ID
+    let searchTimer = null;
+
+    // ===================================================
+    // 🚀 新增：删除功能的核心逻辑 (需在 DOM 加载完成后运行)
+    // ===================================================
+
+    // ===================================================
+    // 🚀 新增/重命名计时相关常量和变量 (重点!)
+    // ===================================================
+    let branchStartTime = new Date(); // 记录进入当前分支的时间起点
+
+    const INFO_KEY = "$info"; // 【新常量】用于存储所有元信息（如计时）的嵌套字典键
+    const TIME_KEY = "timeSpentMin"; // 【新常量】INFO_KEY 内部存储累计分钟数的键
+    // 注意：你原有的 const TIME_KEY = "$timeSpent"; 已经被移除或替换成上面的两个新常量。
+    // ===================================================
+
+    // 侧边栏切换逻辑
+    const sidebar = document.getElementById('sidebar');
+    const searchToggle = document.getElementById('searchToggle');
+    const closeSidebar = document.getElementById('closeSidebar');
+    const searchInput = document.getElementById('searchInput');
+
+    const leftSidebar = document.getElementById('leftSidebar');
+    const leftToggle = document.getElementById('leftToggle');
+
+    function toggleLeftSidebar() {
+        leftSidebar.classList.toggle('open');
+        if (leftSidebar.classList.contains('open')) {
+            // 侧边栏打开时，首次加载数据
+            getToDoList();
+        }
+    }
+
+    leftToggle.addEventListener('click', toggleLeftSidebar);
+
+    // ===================================================
+    // 🚀 实时数据 (To-Do List, 天气, 金融) 功能函数
+    // ===================================================
+
+    // ----------------------------------------------------
+    // 待办清单 (To-Do List)
+    // ----------------------------------------------------
+    // ===================================================
+    // 修正后的 getToDoList (使用 localStorage)
+    // ===================================================
+
+    const TODO_STORAGE_KEY = 'keater_todo_list';
+
+    function saveTodos(todos) {
+        localStorage.setItem(TODO_STORAGE_KEY, JSON.stringify(todos));
+    }
+
+    // 🚀 新增：删除待办事项 (DELETE 请求)
+    async function deleteTodoItem(id) {
+        if (!confirm("确定要删除这条待办事项吗？")) {
+            return;
+        }
+
+        try {
+            const response = await fetch(TODO_BACKEND_URL, {
+                method: 'DELETE', // <-- 使用 DELETE 方法
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: id }) // 发送要删除的 ID
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            console.log(`Todo with ID ${id} deleted successfully.`);
+            getToDoList(); // 成功后刷新列表
+
+        } catch (error) {
+            console.error("删除待办状态失败:", error);
+            alert('删除待办失败，请检查后端。');
+        }
+    }
+
+    function loadTodos() {
+        const stored = localStorage.getItem(TODO_STORAGE_KEY);
+        return stored ? JSON.parse(stored) : [
+            { text: "编写并测试新代码功能", checked: false },
+            { text: "整理本周笔记", checked: false },
+            { text: "确认下周计划", checked: true }
+        ];
+    }
+
+    // 渲染待办事项
+    // Keater_3.html 中，找到并替换这个函数：
+    // 渲染待办事项
+    function renderTodos(todos) {
+        const todoListContainer = document.getElementById('todoListContainer');
+        let listHTML = `<ul style="list-style: none; padding-left: 0;">`;
+
+        if (todos.length === 0) {
+            listHTML += '<li>清单为空。</li>';
+        } else {
+            todos.forEach(item => {
+                const isChecked = item.checked ? 'checked' : '';
+                const style = item.checked ? 'text-decoration: line-through; color: #777;' : '';
+
+                // 🚀 核心修改：使用 flex 布局，将文本和删除按钮分开
+                listHTML += `
+                <li style="
+                    margin-bottom: 5px; 
+                    ${style}; 
+                    cursor: pointer;
+                    display: flex; 
+                    justify-content: space-between; 
+                    align-items: center;
+                "
+                    data-id="${item.id}">
+                    
+                    <span onclick="toggleTodoItem('${item.id}')" style="flex-grow: 1; display: flex; align-items: center;">
+                        <input type="checkbox" ${isChecked} disabled style="margin-right: 8px;"> 
+                        ${item.text}
+                    </span>
+                    
+                    <button onclick="deleteTodoItem('${item.id}')" 
+                        style="
+                            background: none; 
+                            border: none; 
+                            color: #f44336; /* 红色图标 */
+                            font-size: 16px; 
+                            cursor: pointer; 
+                            margin-left: 10px;
+                            padding: 0 5px;
+                        ">
+                        ✕
+                    </button>
+                </li>`;
+            });
+        }
+
+        listHTML += '</ul>';
+
+        // 允许用户添加新待办的输入框和按钮 (保持不变)
+        listHTML += `<div style="display: flex; gap: 5px; margin-top: 10px;">
+                     <input type="text" id="newTodoInput" placeholder="输入新待办..." style="flex-grow: 1; padding: 5px; border: 1px solid #ccc; border-radius: 4px;">
+                     <button onclick="addTodoItem()" style="padding: 5px 10px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer;">添加</button>
+                 </div>`;
+
+        todoListContainer.innerHTML = listHTML;
+    }
+    // 切换待办状态 (PUT 请求)
+    async function toggleTodoItem(id) {
+        try {
+            const response = await fetch(TODO_BACKEND_URL);
+            const todos = await response.json();
+            const todo = todos.find(t => t.id === id);
+
+            if (todo) {
+                const newCheckedState = !todo.checked;
+
+                await fetch(TODO_BACKEND_URL, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id, checked: newCheckedState })
+                });
+                // 成功后刷新列表
+                getToDoList();
+            }
+        } catch (error) {
+            console.error("切换待办状态失败:", error);
+        }
+    }
+    // 添加新待办 (POST 请求)
+    function addTodoItem() {
+        const input = document.getElementById('newTodoInput');
+        const text = input.value.trim();
+        if (text) {
+            fetch(TODO_BACKEND_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: text })
+            })
+                .then(response => {
+                    if (response.ok) {
+                        input.value = '';
+                        getToDoList(); // 成功后刷新列表
+                    } else {
+                        alert('添加待办失败，请检查后端。');
+                    }
+                })
+                .catch(error => console.error("添加待办失败:", error));
+        }
+    }
+
+    // ===================================================
+    // 🚀 待办事项操作函数 (使用 FETCH 调用 Python 后端)
+    // ===================================================
+
+    const TODO_BACKEND_URL = 'http://127.0.0.1:5005/api/todo';
+
+    // 切换待办状态 (PUT 请求)
+    async function toggleTodoItem(id) {
+        try {
+            const response = await fetch(TODO_BACKEND_URL);
+            const todos = await response.json();
+            const todo = todos.find(t => t.id === id);
+
+            if (todo) {
+                const newCheckedState = !todo.checked;
+
+                await fetch(TODO_BACKEND_URL, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id, checked: newCheckedState })
+                });
+                // 成功后刷新列表
+                getToDoList();
+            }
+        } catch (error) {
+            console.error("切换待办状态失败:", error);
+        }
+    }
+
+    // 添加新待办 (POST 请求)
+    function addTodoItem() {
+        const input = document.getElementById('newTodoInput');
+        const text = input.value.trim();
+        if (text) {
+            fetch(TODO_BACKEND_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: text })
+            })
+                .then(response => {
+                    if (response.ok) {
+                        input.value = '';
+                        getToDoList(); // 成功后刷新列表
+                    } else {
+                        alert('添加待办失败，请检查后端。');
+                    }
+                })
+                .catch(error => console.error("添加待办失败:", error));
+        }
+    }
+
+    // 渲染待办事项
+    // 渲染待办事项
+    function renderTodos(todos) {
+        const todoListContainer = document.getElementById('todoListContainer');
+        let listHTML = `<ul style="list-style: none; padding-left: 0;">`;
+
+        if (todos.length === 0) {
+            listHTML += '<li>清单为空。</li>';
+        } else {
+            todos.forEach(item => {
+                const isChecked = item.checked ? 'checked' : '';
+                const style = item.checked ? 'text-decoration: line-through; color: #777;' : '';
+
+                // 绑定点击事件到 li 元素，并传入 item.id
+                listHTML += `<li style="margin-bottom: 5px; ${style}; cursor: pointer;" 
+                            onclick="toggleTodoItem('${item.id}')">
+                            <input type="checkbox" ${isChecked} disabled> 
+                            ${item.text}
+                         </li>`;
+            });
+        }
+
+        listHTML += '</ul>';
+        // 允许用户添加新待办的输入框和按钮
+        listHTML += `<div style="display: flex; gap: 5px; margin-top: 10px;">
+                     <input type="text" id="newTodoInput" placeholder="输入新待办..." style="flex-grow: 1; padding: 5px; border: 1px solid #ccc; border-radius: 4px;">
+                     <button onclick="addTodoItem()" style="padding: 5px 10px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer;">添加</button>
+                 </div>`;
+
+        todoListContainer.innerHTML = listHTML;
+    }
+
+    // 获取待办清单主函数 (GET 请求)
+    async function getToDoList() {
+        const todoListContainer = document.getElementById('todoListContainer');
+        todoListContainer.innerHTML = '正在连接后端检索待办清单...';
+
+        try {
+            const response = await fetch(TODO_BACKEND_URL);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const todos = await response.json();
+            renderTodos(todos);
+
+        } catch (error) {
+            console.error("获取待办清单失败:", error);
+            todoListContainer.innerHTML = `加载待办清单时发生错误。请检查 Python 后端是否在运行 (http://127.0.0.1:5005)。`;
+        }
+    }
+    // 确保在 HTML 中，刷新按钮的 onclick 属性是 getToDoList()
+
+    // ===================================================
+    // 新增：文本粘贴清理函数 (针对公式或段落合并问题)
+    // ===================================================
+    function cleanCopiedMathText(text) {
+        let cleaned = text;
+
+        // 1. 修复段落丢失换行符的问题 (例如从网页复制的长段落)
+        // 找到句号、问号、感叹号、冒号、分号后跟着空格（但不是换行）的情况，并插入换行符。
+        // 这有助于将合并的句子重新分隔为段落。
+        cleaned = cleaned.replace(/([。！？；：])\s+/g, '$1\n');
+
+        // 2. 清理常见于公式或代码文本中的多余或非标准空格
+        // 移除行首/行尾空格（通常是复制列表或代码时产生的）
+        cleaned = cleaned.split('\n').map(line => line.trim()).join('\n');
+
+        // 3. (可选) 清理一些非标准换行符，确保只有 \n
+        cleaned = cleaned.replace(/\r/g, '');
+
+        // 4. (可选) 如果发现行非常短且数量多，可以考虑压缩成一行（类似于您旧的 normalizeNewlines 作用）
+        // 但是在这个粘贴阶段，我们通常倾向于保留用户复制的结构，除非有明显的压缩需求。
+
+        return cleaned;
+    }
+    // ===================================================
+
+    function toggleSidebar() {
+        sidebar.classList.toggle('open');
+        if (sidebar.classList.contains('open')) {
+            searchInput.focus(); // 打开时自动聚焦输入框
+        }
+    }
+
+    searchToggle.addEventListener('click', toggleSidebar);
+    closeSidebar.addEventListener('click', toggleSidebar);
+
+    document.getElementById('returnFromSearch').addEventListener('click', returnToPreviousState);
+    // 键盘快捷键：Alt + F 打开/关闭搜索栏
+    document.addEventListener('keydown', (event) => {
+        // 检查 Alt 键是否按下 且 按键是 'f' 或 'F'
+        if (event.altKey && event.key.toLowerCase() === 'f') {
+            event.preventDefault(); // 阻止浏览器可能弹出的菜单或默认行为
+            toggleSidebar();
+        }
+        if (event.altKey && event.shiftKey && event.key.toLowerCase() === 'b') {
+            event.preventDefault();
+            returnToPreviousState();
+        }
+    });
+
+    // 🚀 核心搜索函数：递归遍历 JSON 对象
+    function recursiveSearch(data, keyword, currentPath = []) {
+        let results = [];
+        const searchRegex = new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+
+        if (typeof data !== 'object' || data === null) return results;
+
+        for (const key in data) {
+            if (!data.hasOwnProperty(key) || key === INFO_KEY) continue; // 跳过 $info
+
+            const currentFullPath = [...currentPath, key];
+            const value = data[key];
+
+            // 1. 检查键 (Key) 是否匹配
+            if (searchRegex.test(key)) {
+                results.push({
+                    type: 'key',
+                    path: currentFullPath,
+                    matchText: key,
+                    context: typeof value === 'object' ? '子集' : String(value).substring(0, 100)
+                });
+            }
+
+            // 2. 检查值 (Value) 是否匹配
+            if (typeof value === 'string' && searchRegex.test(value)) {
+                // 避免重复推送，如果键匹配了，且值也匹配，但只需要一个结果
+                if (!searchRegex.test(key)) {
+                    results.push({
+                        type: 'value',
+                        path: currentFullPath,
+                        matchText: value,
+                        context: key
+                    });
+                }
+            }
+
+            // 3. 检查子集 (Object)
+            if (typeof value === 'object' && value !== null) {
+                results = results.concat(recursiveSearch(value, keyword, currentFullPath));
+            }
+        }
+        return results;
+    }
+
+    // 🚀 搜索结果渲染和事件绑定 (重命名为 displaySearchResults)
+    // 这个函数只负责渲染，不负责计算
+    function displaySearchResults(searchResults, keyword) {
+        const resultsContainer = document.getElementById('searchResults');
+        resultsContainer.innerHTML = ''; // 清空旧结果
+
+        // 检查是否加载了文件，这个检查其实可以在 handleSearchInput 中完成
+        if (!jsonObject) {
+            resultsContainer.innerHTML = '<p class="search-tip">请先加载一个 JSON 文件。</p>';
+            return;
+        }
+
+        // 检查是否有结果
+        if (searchResults.length === 0) {
+            resultsContainer.innerHTML = `<p class="search-tip">未找到匹配 "${keyword}" 的结果。</p>`;
+            return;
+        }
+
+        // 渲染结果
+        searchResults.forEach(result => {
+            const item = document.createElement('div');
+            item.className = 'search-result-item';
+
+            // 路径字符串：A > B > C
+            const pathString = result.path.join(' > ');
+
+            // 关键词高亮
+            const matchTextHighlighted = pathString.replace(new RegExp(keyword, 'gi'),
+                match => `<span class="result-keyword-highlight">${match}</span>`);
+
+            item.innerHTML = `
+            <div class="result-path">${matchTextHighlighted}</div>
+        `;
+
+            // 绑定点击事件：导航到该路径
+            item.addEventListener('click', () => {
+                navigateToPath(result.path);
+                toggleSidebar(); // 关闭侧边栏
+            });
+
+            resultsContainer.appendChild(item);
+        });
+    }
+    // 🚀 新增：处理搜索输入并应用延迟/去抖动
+    searchInput.addEventListener('input', handleSearchInput); // 确保你的输入框绑定了这个新函数
+
+    function handleSearchInput() {
+        const keyword = searchInput.value.trim();
+        const resultsContainer = document.getElementById('searchResults');
+
+        // 🚨 关键：清除前一个计时器，实现去抖动
+        if (searchTimer) {
+            clearTimeout(searchTimer);
+        }
+
+        if (!keyword) {
+            resultsContainer.innerHTML = '<p class="search-tip">输入关键词开始搜索...</p>';
+            return;
+        }
+
+        if (!jsonObject) {
+            resultsContainer.innerHTML = '<p class="search-tip">请先加载一个 JSON 文件。</p>';
+            return;
+        }
+
+        // 1. **立即执行耗时的搜索操作**
+        // 注意：搜索操作本身无法被延迟，它必须立即执行才能获取结果。
+        // 但是，由于你的递归搜索是同步的，它可能会导致卡顿。
+        // 我们先让它运行，卡顿是发生在这一行。
+        const searchResults = recursiveSearch(jsonObject, keyword);
+
+        // 2. **设置 1 秒的延迟来渲染结果**
+        searchTimer = setTimeout(() => {
+            // 1 秒后执行：渲染结果
+            displaySearchResults(searchResults, keyword);
+        }, 1000); // 1000 毫秒 = 1 秒
+
+        // 可以在这里给用户一个“正在搜索”的提示（可选）
+        resultsContainer.innerHTML = `<p class="search-tip">正在搜索 "${keyword}"，请稍候...</p>`;
+    }
+    // 🚀 新增：返回到搜索跳转前的状态
+    function returnToPreviousState() {
+        if (searchHistoryStack.length === 0) return;
+
+        // 1. 弹出上一个状态
+        const previousState = searchHistoryStack.pop();
+
+        // 2. 重置所有导航变量到历史状态
+        path = previousState.currentPath;
+
+        // 3. 重新构建 stack 和 currentData
+        let tempCurrent = jsonObject;
+        stack = [];
+
+        // 遍历历史路径，重新构建 stack
+        for (let i = 0; i < previousState.currentPath.length; i++) {
+            const key = previousState.currentPath[i];
+
+            // 结算当前分支时间 (在进入下一级前)
+            updateBranchTime();
+
+            if (typeof tempCurrent[key] === 'object') {
+                // 只有当历史状态是在一个子集内时，才需要将其推入 stack
+                if (i < previousState.currentStackDepth) {
+                    stack.push(tempCurrent);
+                }
+                tempCurrent = tempCurrent[key];
+            } else {
+                // 路径中断或指向值，跳出
+                break;
+            }
+        }
+
+        currentData = tempCurrent;
+
+        // 4. 更新界面
+        updatePathDisplay();
+        displayKeys(currentData);
+
+        // 5. 更新返回按钮的可见性
+        updateReturnButtonVisibility();
+
+        playSoundEffect();
+    }
+
+    // 🚀 新增：控制返回按钮可见性
+    function updateReturnButtonVisibility() {
+        const returnButton = document.getElementById('returnFromSearch');
+        if (returnButton) {
+            returnButton.style.visibility = searchHistoryStack.length > 0 ? 'visible' : 'hidden';
+        }
+    }
+    // 🚀 新增：导航到搜索结果指定的路径
+    // 🚀 修正后的：导航到搜索结果指定的路径，并记录返回历史
+    function navigateToPath(targetPath) {
+        if (!jsonObject) return;
+
+        // --- 步骤 1: 记录当前状态到历史栈 ---
+
+        // 只有当栈或路径不为空时才记录，避免记录初始状态
+        if (path.length > 0 || stack.length > 0) {
+            // 记录当前所在的路径和导航栈深度 (这是我们返回的依据)
+            searchHistoryStack.push({
+                currentPath: [...path],
+                currentStackDepth: stack.length
+            });
+
+            // 显示返回按钮
+            updateReturnButtonVisibility();
+        }
+
+        // --- 步骤 2: 重置导航状态，为新路径做准备 ---
+
+        stack = [];
+        path = [];
+        currentData = jsonObject; // 重置到顶级对象
+
+        // --- 步骤 3: 遍历路径，逐级进入 ---
+
+        let tempCurrent = jsonObject;
+        let success = true;
+
+        for (const key of targetPath) {
+
+            // 1. 检查是否能进入下一个层级（必须是对象类型）
+            if (tempCurrent && typeof tempCurrent[key] === 'object' && tempCurrent[key] !== null) {
+
+                // 2. 结算当前层级的时间（因为它即将被替换为下一层）
+                // 我们必须在 push(tempCurrent) 之前结算时间
+                updateBranchTime();
+
+                // 3. 记录导航：将当前数据对象和路径推入栈
+                stack.push(tempCurrent);
+                path.push(key);
+
+                // 4. 进入下一层
+                tempCurrent = tempCurrent[key];
+
+            } else if (tempCurrent && tempCurrent.hasOwnProperty(key)) {
+                // 如果路径的最后一项是键值对 (不是对象)，则停在父级，不进入
+                // 循环中断是成功的，但 currentData 停在了父级
+                break;
+            } else {
+                // 路径中断或键不存在
+                success = false;
+                break;
+            }
+        }
+
+        // --- 步骤 4: 更新界面 ---
+
+        // 如果成功导航，设置 currentData 为最终位置
+        if (success) {
+            currentData = tempCurrent;
+        }
+        // 如果失败，currentData 仍是能达到的最深层
+
+        // 结算时间 (因为我们现在停在了 final/last level)
+        updateBranchTime();
+
+        // 更新显示
+        updatePathDisplay();
+        displayKeys(currentData);
+
+        if (!success) {
+            alert("无法导航到完整路径，已跳转到最近可达父级。");
+        }
+    }
+
+
+
+    // 播放音效
+    function playSoundEffect() {
+        audio.currentTime = 0; // 每次播放时从头开始
+        audio.play(); // 播放音效
+    }
+
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const deleteZone = document.getElementById('deleteZone');
+        if (!deleteZone) return;
+
+        // 1. 允许放置
+        deleteZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            // 提供视觉反馈
+            deleteZone.style.backgroundColor = '#ffcccc'; // 浅红色背景
+            deleteZone.style.borderColor = '#f44336'; // 红色边框
+        });
+
+        deleteZone.addEventListener('dragleave', (e) => {
+            // 恢复默认样式
+            deleteZone.style.backgroundColor = '#f7f7f7';
+            deleteZone.style.borderColor = '#ccc';
+        });
+
+        // 2. 处理放置事件
+        deleteZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            // 恢复默认样式
+            deleteZone.style.backgroundColor = '#f7f7f7';
+            deleteZone.style.borderColor = '#ccc';
+
+            if (draggedKey && currentData) {
+                if (confirm(`确定要永久删除键 "${draggedKey}" 及其所有嵌套内容吗？此操作不可撤销！`)) {
+                    deleteKeyAndRedraw(draggedKey);
+                }
+            }
+            draggedKey = null; // 无论是否删除，都清除拖动的键
+        });
+    });
+
+    // 🚀 新增：执行实际的删除操作，并更新界面
+    function deleteKeyAndRedraw(keyToDelete) {
+        if (currentData.hasOwnProperty(keyToDelete)) {
+
+            // 1. **删除键及其内容**
+            delete currentData[keyToDelete];
+
+            // 2. **更新状态**
+            isSaved = false; // 标记为未保存
+
+            // 3. **重新渲染和更新显示**
+            displayKeys(currentData);
+            updatePathDisplay();
+
+            alert(`键 "${keyToDelete}" 已删除。请记得保存。`);
+        }
+    }
+
+    // 文件读取功能
+    document.getElementById('fileInput').addEventListener('change', function (event) {
+        playSoundEffect(); // 播放音效
+        const file = event.target.files[0]; // 获取用户选择的文件
+        if (file && file.type === "application/json") { // 确保选择的是 JSON 文件
+            filePath = file.name; // 保存文件路径
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const content = e.target.result; // 读取文件内容
+                try {
+                    jsonObject = JSON.parse(content); // 保存整个 JSON 对象
+                    currentData = jsonObject; // 当前子集为整个 JSON 对象
+                    stack = []; // 重置路径
+                    path = []; // 重置用户路径
+                    updatePathDisplay(); // 更新路径显示
+                    displayKeys(currentData); // 显示一级信息
+                } catch (error) {
+                    alert('JSON 文件格式不正确。');
+                }
+            };
+            reader.readAsText(file); // 读取文件内容为文本
+        } else {
+            alert('请选择一个 JSON 文件');
+        }
+    });
+
+    document.getElementById('fileInput').addEventListener('change', function (event) {
+        const file = event.target.files[0];
+        const nameDisplay = document.getElementById('fileNameDisplay');
+        if (file) {
+            nameDisplay.textContent = '已选择文件：' + file.name;
+        } else {
+            nameDisplay.textContent = '未选择文件';
+        }
+    });
+
+
+    // 保存按钮点击时，直接保存修改到原始 JSON 文件，不生成新的文件
+    document.getElementById('saveButton').addEventListener('click', () => {
+        playSoundEffect(); // 播放音效
+        if (jsonObject && filePath) {
+            // 向后端发送请求，实时更新源 JSON 文件
+            fetch('http://127.0.0.1:5005/update_json', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    file_path: filePath,
+                    updated_content: jsonObject
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        alert('文件已成功保存');
+                        isSaved = true; // 标记为已保存
+                    } else {
+                        alert('保存文件时出现问题: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    alert('请求失败: ' + error);
+                });
+        }
+    });
+
+    // 🚀 新增：计算并累加当前分支花费的时间
+    // 🚀 重构后的：计算并累加当前分支花费的时间（以分钟为单位）
+    // 计算并累加当前分支花费的时间（以分钟为单位），并返回本次增量
+    // 🚀 修正后的：计算本次操作的时间增量 (Delta), 并重置计时起点
+    function updateBranchTime() {
+        // 检查 currentData 是否为有效的对象
+        if (typeof currentData !== 'object' || currentData === null) {
+            return 0;
+        }
+
+        const now = new Date();
+        // 毫秒差 -> 转换为本次操作的分钟增量 (float)
+        const timeSpentMs = now.getTime() - branchStartTime.getTime();
+        const timeSpentMin = timeSpentMs / 60000; // 本次时间增量（分钟）
+
+        // 1. **不再**将 timeSpentMin 累加到 currentData 的 $info 中！
+        // 2. 存储当前分支本次消耗的时间（只有在 goBack 时才需要将父级的这部分时间记录下来）
+
+        // 3. 重置本次计时的起点
+        branchStartTime = now;
+
+        console.log(`本次分支操作时间增量: ${timeSpentMin.toFixed(2)} 分钟.`);
+
+        // 4. 返回本次操作的分钟增量
+        return timeSpentMin;
+    }
+    // 🚀 新增：将分钟数转换为 H 小时 M 分钟的友好格式
+    // 🚀 新增：将分钟数转换为 H 小时 M 分钟的友好格式
+    // 🚀 修正后的：将分钟数转换为 H 小时 M 分钟 S 秒的友好格式
+    function formatTime(totalMinutes) {
+        if (!totalMinutes || totalMinutes <= 0) return ' (少于 1 秒)';
+
+        // 将分钟数转换为总秒数 (四舍五入到最近的整数秒)
+        const totalSeconds = Math.round(totalMinutes * 60);
+
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        let parts = [];
+        if (hours > 0) {
+            parts.push(`${hours} 小时`);
+        }
+        if (minutes > 0) {
+            parts.push(`${minutes} 分钟`);
+        }
+        // 只有当总时间小于 1 分钟，或者秒数非零时，才显示秒
+        if (seconds > 0 || (hours === 0 && minutes === 0 && totalSeconds > 0)) {
+            parts.push(`${seconds} 秒`);
+        }
+
+        // 如果 parts 为空（理论上不会，但安全起见），返回默认值
+        if (parts.length === 0) return ' (少于 1 秒)';
+
+        return ` (${parts.join(' ')})`;
+    }
+
+    // 🚀 修复后的 rollUpTime 函数 (包含防御性编程)
+    function rollUpTime(timeIncrementMin) {
+        if (timeIncrementMin <= 0 || stack.length === 0) return;
+
+        // 遍历 stack 中的所有父级对象（从最近的父级开始）
+        for (let i = stack.length - 1; i >= 0; i--) {
+            const parentData = stack[i];
+
+            // ----------------------------------------------------
+            // 【核心修复】防御性检查：确保 $info 键存在且是对象
+            // ----------------------------------------------------
+            if (!parentData.hasOwnProperty(INFO_KEY) || typeof parentData[INFO_KEY] !== 'object' || parentData[INFO_KEY] === null) {
+                // 如果 $info 不存在或不合法，则创建它
+                parentData[INFO_KEY] = {};
+            }
+
+            // 累加时间增量
+            // 现在可以安全地读取 totalTime，因为它肯定存在了
+            let parentTotalTime = parentData[INFO_KEY][TIME_KEY] || 0;
+            parentTotalTime += timeIncrementMin;
+
+            // 更新父级时间
+            parentData[INFO_KEY][TIME_KEY] = Math.round(parentTotalTime * 100) / 100;
+
+            // ----------------------------------------------------
+        }
+    }
+
+    // 判断是否需要“取消换行”
+    function shouldCompactNewlines(text) {
+        const s = String(text);
+        const lines = s.split(/\r?\n/);
+        const nonEmpty = lines.filter(l => l.trim().length > 0);
+        if (nonEmpty.length < 4) return false;
+
+        const lengths = nonEmpty.map(l => l.trim().length);
+        const avgLen = lengths.reduce((a, b) => a + b, 0) / lengths.length;
+        const veryShortRatio = lengths.filter(n => n <= 2).length / lengths.length;
+
+        // 常见数学/公式线索
+        const mathHints = /(?:^|[^a-z])(?:lim|f\(|g\(|x|y|z|→|≤|≥|∞|∑|∫|≈|≠|±|√)(?:[^a-z]|$)/i.test(s);
+
+        return (avgLen < 8 && veryShortRatio > 0.35) || (mathHints && veryShortRatio > 0.2);
+    }
+
+    // 把“单个换行”压成空格，保留“段落空行”
+    function normalizeNewlines(text) {
+        const paragraphs = String(text).split(/\r?\n{2,}/); // 段落切分（>=2个换行）
+        const cleaned = paragraphs.map(p =>
+            p.replace(/\r?\n/g, ' ') // 单个换行→空格
+                .replace(/[ \t]{2,}/g, ' ') // 折叠多空格
+                .trim()
+        );
+        return cleaned.join('\n\n'); // 段落之间保留空行
+    }
+
+    // 简单转义，避免把 < > & 注入为 HTML
+    function escapeHTML(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+    // 依赖：全局的 path（数组）
+    function getCurrentDepth() {
+        return Array.isArray(path) ? path.length : 0;
+    }
+
+    /**
+* 通用文本清理：保留换行，清理多余空格，解决段落合并问题。
+* @param {string} text 粘贴的原始文本
+* @returns {string} 清理后的文本
+*/
+    /**
+* 纯粹的文本清理：只进行基本的规范化，最大限度地保留浏览器提供的原始换行和结构。
+* @param {string} text 粘贴的原始文本
+* @returns {string} 清理后的文本
+*/
+    function cleanPastedText(text) {
+        let cleaned = text;
+
+        // 1. 统一换行符 (\r\n 或 \r 统一为 \n)
+        cleaned = cleaned.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+        // 2. 清理多余的连续空格或Tab (避免 HTML 粘贴带来的大量冗余空白)
+        cleaned = cleaned.replace(/[ \t]{2,}/g, ' ');
+
+        // 3. 确保行尾没有多余的空格，同时保留了所有的 \n 换行符
+        cleaned = cleaned.split('\n').map(line => line.trimEnd()).join('\n');
+
+        // 4. 清理首尾空白
+        return cleaned.trim();
+    }
+    // 显示当前对象的键，并允许点击进入子集
+    function displayKeys(data) {
+        playSoundEffect(); // 播放音效
+        const jsonDisplay = document.getElementById('jsonDisplay');
+        jsonDisplay.classList.remove('fade-in'); // 重置
+        void jsonDisplay.offsetWidth; // 强制触发重绘，让动画能重复播放
+        jsonDisplay.classList.add('fade-in');
+
+        jsonDisplay.innerHTML = ''; // 清空当前显示内容
+
+        // 确保输入框是空的，并让焦点回到 Question
+        document.getElementById('questionInput').value = '';
+        document.getElementById('answerInput').value = '';
+        document.getElementById('questionInput').focus();
+
+        // 在显示新层级前，将计时器起点设为当前时间
+        branchStartTime = new Date();
+
+        if (typeof data === 'object' && data !== null) {
+            for (const key in data) {
+                if (data.hasOwnProperty(key)) {
+
+                    // 核心修复：跳过显示 $info 键，保持列表整洁
+                    if (key === INFO_KEY) {
+                        continue; // 跳到下一个键的循环
+                    }
+
+                    const item = document.createElement('div');
+                    item.className = 'item';
+
+                    // 🚀 新增：使其可拖动
+                    item.setAttribute('draggable', 'true');
+
+                    // 🚀 新增：拖动开始事件监听
+                    item.addEventListener('dragstart', (e) => {
+                        // 将键存储到全局变量中，以便 drop 事件能够访问
+                        draggedKey = key;
+                        e.dataTransfer.setData('text/plain', key);
+                        e.currentTarget.classList.add('dragging');
+                    });
+
+                    item.addEventListener('dragend', (e) => {
+                        // 清除拖动时的视觉反馈
+                        e.currentTarget.classList.remove('dragging');
+                        draggedKey = null; // 清除
+                    });
+
+
+                    const rawKey = String(key);
+                    const keyCompact = shouldCompactNewlines(rawKey);
+                    const shownKey = keyCompact ? normalizeNewlines(rawKey) : rawKey;
+
+                    // 替换后的代码片段开始
+                    if (typeof data[key] !== 'object') {
+                        const rawKey = String(key);
+                        const keyCompact = shouldCompactNewlines(rawKey);
+                        // 键名仍使用 HTML 转义，防止 XSS
+                        const shownKey = keyCompact ? normalizeNewlines(rawKey) : rawKey;
+
+                        const rawVal = String(data[key]);
+                        const valCompact = shouldCompactNewlines(rawVal);
+
+                        // 🚀 核心修改 1: 如果需要紧凑显示，我们先进行压行处理，再交给 Markdown 渲染器。
+                        const markdownSource = valCompact ? normalizeNewlines(rawVal) : rawVal;
+
+                        // 🚀 核心修改 2: 使用 marked.js 将 Markdown 文本转换为 HTML 字符串
+                        // 注意：marked.js 会处理换行、列表、粗体等。
+                        const shownValHTML = marked.parse(markdownSource);
+
+                        item.innerHTML = `
+        <div class="item-key ${keyCompact ? 'compact' : ''}">${escapeHTML(shownKey)}</div>
+        <hr class="item-divider">
+        <div class="item-value ${valCompact ? 'compact' : ''}">${shownValHTML}</div>
+    `;
+                    } else {
+                        // 仅键（对象项）
+                        item.innerHTML = `<div class="item-key object-key ${keyCompact ? 'compact' : ''}">${escapeHTML(shownKey)} 📂</div>`;
+                    }
+
+                    item.addEventListener('click', (e) => {
+                        // 🚀 核心修改：如果用户按下了 Ctrl 键或 Alt 键，则阻止事件向下执行
+                        // 这允许用户选择文本（进行复制），而不是触发导航。
+                        if (e.ctrlKey || e.altKey) {
+                            // 阻止默认行为（如在某些浏览器中尝试拖动）
+                            e.preventDefault();
+                            return;
+                        }
+
+                        // 如果没有按 Ctrl/Alt 键，则执行正常的导航和计时逻辑：
+
+                        // **注意：这里直接使用 for 循环捕获的 'key' 变量，这是最安全的方式**
+                        const clickedKey = key;
+
+                        playSoundEffect(); // 播放音效
+
+                        // 实时更新：在处理导航/查询前，先结算当前分支的计时
+                        updateBranchTime();
+                        updatePathDisplay(); // 确保更新路径显示（包含时间）
+
+                        if (typeof data[clickedKey] === 'object') {
+                            // 进入子集
+                            stack.push(currentData);
+                            path.push(clickedKey);
+                            currentData = data[clickedKey];
+                            displayKeys(currentData);
+                        } else {
+                            // 针对键值对，检查键和值中是否包含图片引用
+                            displayImageIfExistsInKeyOrValue(clickedKey, data[clickedKey]);
+                        }
+                    });
+                    jsonDisplay.appendChild(item);
+                }
+            }
+        }
+        // 🚀 核心新增：渲染数学公式
+        // 确保在所有 HTML 都被添加到 DOM 之后执行
+        setTimeout(() => {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(jsonDisplay, {
+                    // 配置 KaTeX 查找公式的边界符
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },  // 块级公式 (显示模式)
+                        { left: "$", right: "$", display: false },   // 行内公式
+                        { left: "\\(", right: "\\)", display: false }, // 另一种行内公式
+                        { left: "\\[", right: "\\]", display: true }   // 另一种块级公式
+                    ],
+                    throwOnError: false // 避免公式错误导致整个页面停止渲染
+                });
+            }
+        }, 100); // 使用 setTimeout 确保 DOM 元素稳定
+    }
+
+
+    // 🚀 新增：清理从网页复制来的特殊数学字符和多余空格
+    // 🚀 最终修正版：清理从网页复制来的特殊数学字符和重复模式
+    function cleanCopiedMathText(text) {
+        let cleaned = text;
+
+        // --- 步骤 1: 将所有 Unicode 数学字母替换为其 ASCII 等效字符 ---
+        // 这是最安全的方法，它处理 f, x, y, A, B 等的斜体、粗体变体。
+
+        // (由于 Unicode 映射复杂，我们使用一种模式匹配来处理常见的重复)
+
+        // 1.1 移除单独的 Unicode 变体（假设后面跟着 ASCII 等效字符）
+        // 匹配常见的数学符号范围 (例如：𝑓, 𝑥, 𝜋 等)，并将它们替换为空。
+        // 这解决了 𝑓(𝑥) f(x) 中前面的 𝑓(𝑥) 部分。
+        cleaned = cleaned.replace(/([\u{1D400}-\u{1D7FF}]|[\u03B1-\u03C9])\s*(\s|\(|\)|\[|\])/gu, (match, char, boundary) => {
+            // 如果我们匹配到了一个数学字符，移除它，只保留边界符。
+            // 例如：'𝑓 ' -> ' '
+            return boundary;
+        });
+
+        // --- 步骤 2: 清理残存的冗余空格和空括号 ---
+
+        // 2.1 移除由 Unicode 符号留下的空括号 (这是你图中出现 () 的主要原因)
+        // 匹配空格或单词边界之间的空括号，例如 ' () ' 或 ' ()'
+        cleaned = cleaned.replace(/\s*\(\s*\)\s*/g, ' ');
+
+        // 2.2 清理多余的空格，避免多个单词之间出现多余的空格
+        cleaned = cleaned.replace(/\s\s+/g, ' ').trim();
+
+        // --- 步骤 3: 清理重复的 LaTeX/MathML 表达式 ---
+
+        // 3.1 针对公式重复模式 (如 $A = \pi r^2$ A = \pi r^2)
+        // 匹配常见的 LaTeX/MathML 结构 (\w+=\w+ 或 \w+\^2 等)
+        // 我们匹配一个可能的公式结构，后面跟着它自己或一个稍微不同的版本，并只保留一个。
+        const formulaRepeatRegex = /(\$[^\$]+\$)\s*(\$[^\$]+\$)/g;
+        cleaned = cleaned.replace(formulaRepeatRegex, (match, p1, p2) => {
+            // 如果两个公式内容相同 (去除 $ 后的内容相同)，只保留第一个。
+            if (p1.replace(/\$/g, '') === p2.replace(/\$/g, '')) {
+                return p1;
+            }
+            return match;
+        });
+
+        // 3.2 针对非 LaTeX 的函数重复模式 (例如 'f(x) f(x)'，在步骤1后可能残留)
+        // 只保留更简洁的 ASCII 版本
+        cleaned = cleaned.replace(/(\w\(\w\))\s+(\w\(\w\))/g, (match, p1, p2) => {
+            if (p1.toLowerCase() === p2.toLowerCase()) {
+                return p2; // 保留第二个（通常是ASCII版本）
+            }
+            return match;
+        });
+
+        // --- 步骤 4: 最终清理 ---
+
+        // 4.1 移除所有残余的首尾空格
+        cleaned = cleaned.replace(/\s\s+/g, ' ').trim();
+
+        return cleaned;
+    }
+
+
+    // 新增函数，检查键和值中是否有图片引用
+    function displayImageIfExistsInKeyOrValue(key, value) {
+        const images = [];
+        const keyMatch = key.match(/[\【\[](.+?)[\】\]]/);
+        const valueMatch = value.toString().match(/[\【\[](.+?)[\】\]]/);
+
+        if (keyMatch) {
+            images.push(keyMatch[1]);
+        }
+        if (valueMatch) {
+            images.push(valueMatch[1]);
+        }
+
+        if (images.length > 0) {
+            displayImages(images);
+        } else {
+            // 如果没有图片，需要隐藏 imageContainer
+            const imageContainer = document.getElementById('imageContainer');
+            imageContainer.style.display = 'none';
+        }
+    }
+
+
+    function updatePathDisplay() {
+
+        const pathDisplay = document.getElementById('pathDisplay');
+        // 🚀 新增：计算当前分支的总时长 (使用新的 $info 结构)
+        const totalMinutes = currentData[INFO_KEY] ? currentData[INFO_KEY][TIME_KEY] : 0;
+        const timeString = formatTime(totalMinutes); // 调用新的格式化函数
+
+
+        if (pathDisplay) {
+            pathDisplay.innerHTML = '当前路径: ' + (path.length > 0 ? path.join(' > ') : '顶级');
+            pathDisplay.style.display = 'block'; // 确保显示路径方框
+        }
+
+        // 检查路径中是否包含图片，如果有就显示
+        displayImagesFromPath();
+    }
+
+    function displayImagesFromPath() {
+        const images = [];
+        for (const key of path) {
+            const match = key.match(/[\【\[](.+?)[\】\]]/);
+            if (match) {
+                images.push(match[1]);
+            }
+        }
+        if (images.length > 0) {
+            displayImages(images);
+        } else {
+            // 如果没有图片，需要隐藏 imageContainer
+            const imageContainer = document.getElementById('imageContainer');
+            imageContainer.style.display = 'none';
+        }
+    }
+
+    function displayImages(imageNames) {
+        const imageContainer = document.getElementById('imageContainer');
+        const basePath = 'D:/MyDesktop/截图笔记/'; // 确保图像文件位于此目录
+        imageContainer.innerHTML = ''; // 清空之前的内容
+
+        let imagesLoaded = false;
+
+        imageNames.forEach(fileName => {
+            const imagePath = basePath + fileName;
+            const img = new Image();
+            img.src = imagePath;
+
+            img.onload = function () {
+                imageContainer.appendChild(img);
+                imagesLoaded = true;
+                imageContainer.style.display = 'block';
+            };
+
+            img.onerror = function () {
+                console.error('图片加载失败：' + imagePath);
+            };
+        });
+
+        // 如果没有任何图片成功加载，则隐藏 imageContainer
+        setTimeout(() => {
+            if (!imagesLoaded) {
+                imageContainer.style.display = 'none';
+            }
+        }, 500); // 设置一个延时，确保图片有足够的时间加载
+    }
+
+
+    /**
+   * 保存问题和答案的键值对或进入空字典，并更新界面。
+   * 核心逻辑：在进入子集前，将父级操作时间结算并记录。
+   */
+    function saveQuestionAnswer() {
+        playSoundEffect();
+        const question = document.getElementById('questionInput').value.trim();
+        const answer = document.getElementById('answerInput').value.trim();
+
+        if (!question) {
+            // 问题为空时，执行返回上一级的操作
+            goBack();
+            return;
+        }
+
+        if (answer) {
+            // **********************************************
+            // 模式 1: 存储键值对
+            // **********************************************
+
+            // 键值对创建或修改不会改变层级。
+            // 无需执行计时结算，只需存储数据，并标记为未保存。
+            currentData[question] = answer;
+            isSaved = false;
+
+            // 自动更新键值对计数器 (如果键是新增的)
+            if (!currentData.hasOwnProperty(question)) {
+                keyValueCount++;
+            }
+
+        } else {
+            // **********************************************
+            // 模式 2: 创建新子集并进入
+            // **********************************************
+
+            // 1. 检查键是否存在，如果不存在则创建空字典
+            if (!currentData.hasOwnProperty(question)) {
+                currentData[question] = {};
+            } else if (typeof currentData[question] !== 'object' || currentData[question] === null) {
+                alert(`键 "${question}" 已存在并且是一个值，无法转换为子集。`);
+                return;
+            }
+
+            // 🚀 步骤 1: 累加并保存当前分支（父级）的计时
+            // 必须在导航前结算，确保当前分支的操作时间被归属
+            const timeIncrementMin = updateBranchTime();
+            if (timeIncrementMin > 0) {
+                // 将本次时间增量累加到父级自身的操作时间中
+                rollUpTimeSelf(currentData, timeIncrementMin);
+            }
+
+            // 2. 执行导航操作
+            stack.push(currentData);
+            path.push(question);
+            updatePathDisplay();
+            currentData = currentData[question]; // 进入子集
+        }
+
+        // 清空输入框并更新显示
+        document.getElementById('questionInput').value = '';
+        document.getElementById('answerInput').value = '';
+        displayKeys(currentData);
+    }
+
+    function getLunarDate(date) {
+        const lunar = solarlunar.solar2lunar(date.getFullYear(), date.getMonth() + 1, date.getDate());
+        return `农历${lunar.monthCn}${lunar.dayCn}`;
+    }
+
+    // 计算从 start 到 end 的第几天；生日当天计为第 1 天（含首日）
+    function dayIndexSinceInclusive(start, end) {
+        const d0 = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+        const d1 = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate());
+        return Math.floor((d1 - d0) / 86400000) + 1;
+    }
+
+    // 小工具：格式化为“YYYY年M月D日 星期X 上午/下午H点MM分”
+    function formatCNDateTime(now = new Date()) {
+        const y = now.getFullYear();
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+        const weekday = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][now.getDay()];
+
+        let h24 = now.getHours();
+        const period = h24 < 12 ? '上午' : '下午';
+        let h12 = h24 % 12;
+        if (h12 === 0) h12 = 12;
+
+        const mm = String(now.getMinutes()).padStart(2, '0');
+
+        return `${y}年${m}月${d}日 ${weekday} ${period}${h12}点${mm}分`;
+    }
+
+    // 监听键盘按键
+    document.addEventListener('keydown', function (event) {
+        const isShiftEnter = event.key === 'Enter' && event.shiftKey; // 检查是否按下Shift+Enter
+        const isEnter = event.key === 'Enter' && !event.shiftKey; // 检查是否按下单独的Enter
+        const isCtrlb = event.key === 'b' && event.ctrlKey; // 检查是否按下Ctrl + B
+        const isCtrlB = event.key === 'B' && event.ctrlKey; // 检查是否按下Ctrl + B
+
+        if (isShiftEnter) {
+            // Shift+Enter时不执行默认的保存操作，保留换行功能
+            return;
+        }
+        if (event.ctrlKey && event.key.toLowerCase() === 'i') {
+            event.preventDefault();
+            const textarea = document.activeElement;
+            if (textarea.tagName === 'TEXTAREA') {
+                const insert = "Introduction";
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+
+                textarea.value =
+                    textarea.value.substring(0, start) +
+                    insert +
+                    textarea.value.substring(end);
+
+                textarea.selectionStart = textarea.selectionEnd = start + insert.length;
+            }
+        }
+
+        // Alt + T → 插入“YYYY年M月D日 星期X 上午H点MM分”
+        if (event.altKey && event.key.toLowerCase() === 't') {
+            event.preventDefault();
+            const textarea = document.activeElement;
+            if (textarea && textarea.tagName === 'TEXTAREA') {
+                const insert = formatCNDateTime(new Date());
+
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+
+                textarea.value =
+                    textarea.value.substring(0, start) +
+                    insert +
+                    textarea.value.substring(end);
+
+                textarea.selectionStart = textarea.selectionEnd = start + insert.length;
+            }
+        }
+
+
+        if (event.altKey && event.key.toLowerCase() === 'd') {
+            event.preventDefault();
+            const textarea = document.activeElement;
+            if (textarea.tagName === 'TEXTAREA') {
+                const now = new Date();
+
+                const year = now.getFullYear();
+                const month = now.getMonth() + 1;
+                const date = now.getDate();
+                const weekday = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][now.getDay()];
+
+                // 你已有的农历函数
+                const lunarDate = getLunarDate(now);
+
+                // 你的生日（注意：月份从 0 开始，5 月是 4）
+                const birth = new Date(2003, 4, 19);
+
+                // 计算“第 N 天”（含生日当天）
+                const dayIndex = dayIndexSinceInclusive(birth, now);
+
+                // 目标格式：2025年8月10日 星期日 农历闰六月十七 [第XXXX天]
+                const insert = `${year}年${month}月${date}日 ${weekday} ${lunarDate} [第${dayIndex}天]`;
+
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+
+                textarea.value =
+                    textarea.value.substring(0, start) +
+                    insert +
+                    textarea.value.substring(end);
+
+                textarea.selectionStart = textarea.selectionEnd = start + insert.length;
+            }
+        }
+
+
+        // Alt + K → 插入时间信息
+        if (event.altKey && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            const textarea = document.activeElement;
+            if (textarea.tagName === 'TEXTAREA') {
+                const now = new Date();
+                const seconds = Math.floor((now - programStartTime) / 1000);
+                const minutes = Math.floor(seconds / 60);
+                const remainder = seconds % 60;
+
+                const insert = `当前时间: ${now.toLocaleTimeString()}
+运行时长: ${minutes} 分钟 ${remainder} 秒
+键值对数: ${keyValueCount}
+`;
+
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+
+                textarea.value =
+                    textarea.value.substring(0, start) +
+                    insert +
+                    textarea.value.substring(end);
+
+                textarea.selectionStart = textarea.selectionEnd = start + insert.length;
+            }
+        }
+
+        if (isEnter || isCtrlB || isCtrlb) {
+            // 单独按下Enter时保存键值对或进入子集
+            event.preventDefault(); // 防止换行
+            console.log("Ctrl+B or Enter pressed"); // 调试输出
+            saveQuestionAnswer();
+        }
+
+        // Tab 键触发返回上一级功能（仅在非 textarea 时触发）
+        const isTextArea = document.activeElement.tagName === 'TEXTAREA';
+        if (event.key === 'Tab') {
+            event.preventDefault(); // 阻止默认切换焦点行为
+            playSoundEffect(); // 播放音效
+            goBack(); // 返回上一级
+        }
+    });
+
+
+    // 返回上一级的函数封装
+    // 返回上一级的函数封装
+    // 返回上一级的函数封装
+    function goBack() {
+        if (stack.length > 0) {
+
+            // 1. 结算子级（当前 data）在本次会话中消耗的时间 Δt
+            // 这个 Δt 是子级进入到返回的全部时间
+            const timeIncrementMin = updateBranchTime();
+
+            // 2. 🚀 关键：将子级操作时间向上累加到所有父级
+            // 这里的 timeIncrementMin 代表子级在本次会话中消耗的时间，需要向上贡献。
+            rollUpTime(timeIncrementMin);
+
+            // 3. 执行导航操作
+            currentData = stack.pop(); // 返回父级
+            path.pop(); // 更新路径
+            updatePathDisplay();
+            displayKeys(currentData);
+
+            // 4. 计时起点已在 displayKeys 中重置
+
+        }
+    }
+    // 🚀 新增：只将时间增量累加到指定的节点
+    function rollUpTimeSelf(data, timeIncrementMin) {
+        if (timeIncrementMin <= 0 || !data) return;
+
+        if (!data.hasOwnProperty(INFO_KEY) || typeof data[INFO_KEY] !== 'object') {
+            data[INFO_KEY] = {};
+        }
+
+        let totalTime = data[INFO_KEY][TIME_KEY] || 0;
+        totalTime += timeIncrementMin;
+
+        data[INFO_KEY][TIME_KEY] = Math.round(totalTime * 100) / 100;
+    }
+    document.addEventListener('mousedown', function (event) {
+        const isTextArea = document.activeElement.tagName === 'TEXTAREA';
+
+        // 鼠标按钮：4 = 后退，3 = 前进（注意：部分设备可能不同）
+        if (event.button === 4) {
+            event.preventDefault(); // 阻止默认后退行为
+            playSoundEffect();
+            goBack();
+
+        } else if (event.button === 3) {
+            event.preventDefault(); // 阻止默认前进行为
+            window.scrollTo({
+                top: document.body.scrollHeight,
+                behavior: 'smooth' // 平滑滚动
+            });
+        }
+    });
+
+    // 显示当前时间、程序时长的按钮功能
+    document.getElementById('timeButton').addEventListener('click', () => {
+        playSoundEffect(); // 播放音效
+
+        // 关键：在显示前，先结算当前分支的计时
+        updateBranchTime();
+
+        const currentTime = new Date(); // 获取当前时间
+        const totalTimeElapsed = Math.floor((currentTime - programStartTime) / 1000); // 总启动秒数
+        const progHours = Math.floor(totalTimeElapsed / 3600);
+        const progMinutes = Math.floor((totalTimeElapsed % 3600) / 60);
+        const progSeconds = totalTimeElapsed % 60;
+        const currentDepth = getCurrentDepth();
+
+        // 1. 获取当前分支的累计时间 (使用新的 $info 结构)
+        const totalMinutes = (currentData && currentData[INFO_KEY])
+            ? currentData[INFO_KEY][TIME_KEY]
+            : 0;
+
+        // 2. 格式化累计时间 (现在是 H小时 M分钟 S秒)
+        const cumulativeTimeFormatted = formatTime(totalMinutes);
+
+        // 3. 构建弹窗信息
+        alert(`
+当前北京时间: ${currentTime.toLocaleTimeString()}
+程序运行时长: ${progHours} 小时 ${progMinutes} 分钟 ${progSeconds} 秒
+存入键值对数: ${keyValueCount} 个
+当前层级: 第 ${currentDepth} 层
+---
+当前分支累计花费时间: ${cumulativeTimeFormatted.trim()}
+    `);
+    });
+
+    // 在页面关闭时检查是否保存
+    window.addEventListener('beforeunload', (event) => {
+        // 🚀 确保在关闭页面前，最后一次更新当前分支的计时
+        if (currentData) {
+            updateBranchTime();
+            // 计时已更新到 currentData，如果用户选择保存，则会发送给后端
+        }
+
+        if (!isSaved) {
+            event.preventDefault();
+            event.returnValue = ''; // 仍显示确认对话框
+        }
+    });
+    document.addEventListener('paste', async (event) => {
+        const items = event.clipboardData.items;
+        let isImagePaste = false;
+        const isTextareaActive = document.activeElement.tagName === 'TEXTAREA';
+
+        // ----------------------------------------------------
+        // A. 图片粘贴处理 (逻辑不变)
+        // ----------------------------------------------------
+        for (const item of items) {
+            if (item.type.startsWith('image/')) {
+                isImagePaste = true;
+                event.preventDefault();
+
+                // 📢 插入您自己的图片处理逻辑
+                // ... (您的图片处理逻辑) ...
+
+                const imageName = `image_${Date.now()}.png`; // 占位符
+                const questionInput = document.getElementById('questionInput');
+                questionInput.value += `【${imageName}】`;
+
+                break;
+            }
+        }
+
+        // ----------------------------------------------------
+        // B. 文本粘贴处理 (简化逻辑)
+        // ----------------------------------------------------
+        if (!isImagePaste && isTextareaActive) {
+            const pastedText = event.clipboardData.getData('text/plain');
+
+            if (pastedText) {
+                event.preventDefault();
+
+                let cleanedText;
+
+                // 🚀 简化判断：我们只区分“可能是公式”还是“普通文本/代码”
+
+                // 启发式判断是否为代码或多行长文（排除公式的可能性）：
+                // 包含多行 (>= 3行) 或包含明显的代码缩进
+                const lines = pastedText.split('\n');
+                const hasIndent = lines.some(line => line.startsWith(' ') || line.startsWith('\t'));
+
+                if (lines.length >= 3 || hasIndent) {
+                    // 如果像是代码或长文，只进行最基础的清理，最大限度保留换行
+                    cleanedText = cleanPastedText(pastedText);
+                } else {
+                    // 如果是短文本或单行（更可能是公式），应用激进的公式清理
+                    cleanedText = cleanCopiedMathText(pastedText);
+                }
+
+                const textarea = document.activeElement;
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+
+                // 插入清理后的文本
+                textarea.value =
+                    textarea.value.substring(0, start) +
+                    cleanedText +
+                    textarea.value.substring(end);
+
+                textarea.selectionStart = textarea.selectionEnd = start + cleanedText.length;
+            }
+        }
+    });
+    document.addEventListener('keydown', function (event) {
+        const isTextarea = document.activeElement.tagName === 'TEXTAREA';
+
+        if (event.key === 'Tab' && isTextarea) {
+            event.preventDefault(); // 阻止默认跳出行为
+            const textarea = document.activeElement;
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+
+            // 插入4个空格
+            const indent = '    ';
+            textarea.value =
+                textarea.value.substring(0, start) +
+                indent +
+                textarea.value.substring(end);
+
+            // 光标放在缩进后面
+            textarea.selectionStart = textarea.selectionEnd = start + indent.length;
+        }
+    });
+
+</script>
+</body>
+
+</html>
