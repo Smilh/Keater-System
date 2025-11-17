@@ -1,0 +1,36 @@
+# 忽略 Python 缓存和虚拟环境
+__pycache__/
+*.pyc
+.venv/
+
+# 忽略 Node.js 依赖 (如果你使用了前端框架)
+node_modules/
+build/
+dist/
+
+# 忽略 IDE 和编辑器配置文件
+.idea/
+.vscode/
+
+# 忽略所有 JSON 笔记文件，只保留 Notes.json
+*.json
+!Notes.json
+
+# 忽略所有你不想追踪的文件夹 (如历史版本, 恢复碎片等)
+Historical Version/
+disk_json_recover/
+recovered_all/
+recovered_fragments/
+filtered_json/
+keater_3/
+json_files/
+public/
+
+# 忽略乱码文件夹（通常是中文名，请在本地核对实际名称）
+4.0升级失败/
+书架/
+分布式笔记列表/
+考试中心-Test Center.json # 忽略本地笔记文件
+教学笔记.json
+日记-Diary.json
+# ... 忽略所有非核心代码文件
